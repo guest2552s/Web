@@ -1,6 +1,7 @@
 
 <!DOCTYPE html>
-<html lang="th">
+<html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -48,8 +49,6 @@
             padding: 9px 17px;
             border-radius: 8px;
             cursor: pointer;
-            font-size: 14px;
-            transition: 0.2s;
         }
 
         .back-btn:hover {
@@ -59,7 +58,7 @@
         /* MAIN */
 
         .container {
-            max-width: 1250px;
+            max-width: 1300px;
             margin: 35px auto;
             padding: 0 25px;
         }
@@ -72,14 +71,14 @@
             display: inline-block;
             background: #382453;
             color: #cbaaff;
-            padding: 5px 12px;
+            padding: 6px 12px;
             border-radius: 20px;
             font-size: 12px;
             margin-bottom: 12px;
         }
 
         .page-header h1 {
-            font-size: 32px;
+            font-size: 30px;
             margin-bottom: 8px;
         }
 
@@ -102,6 +101,7 @@
             border: 1px solid #332541;
             border-radius: 12px;
             overflow: hidden;
+            min-width: 0;
         }
 
         .card-header {
@@ -148,7 +148,19 @@
             border-radius: 5px;
             color: #d8c9ed;
             font-size: 13px;
-            line-height: 1.6;
+            line-height: 1.7;
+        }
+
+        .example {
+            margin-top: 12px;
+            background: #110e19;
+            border: 1px solid #332541;
+            padding: 13px;
+            border-radius: 7px;
+            font-family: Consolas, monospace;
+            font-size: 13px;
+            line-height: 1.8;
+            white-space: pre-wrap;
         }
 
         /* EDITOR */
@@ -169,7 +181,10 @@
 
         #edit {
             width: 100%;
-            height: 430px;
+            height: 450px;
+            min-height: 300px;
+            display: block;
+            background: #1e1e1e;
         }
 
         .editor-footer {
@@ -199,13 +214,11 @@
 
         .run-btn:hover {
             background: #a16bea;
-            transform: translateY(-1px);
         }
 
         .run-btn:disabled {
             opacity: 0.6;
             cursor: wait;
-            transform: none;
         }
 
         /* OUTPUT */
@@ -229,7 +242,7 @@
 
         #out {
             background: #100d18;
-            min-height: 90px;
+            min-height: 100px;
             padding: 18px;
             color: #b9c5d3;
             font-family: Consolas, monospace;
@@ -255,11 +268,7 @@
             }
 
             #edit {
-                height: 380px;
-            }
-
-            .container {
-                margin-top: 25px;
+                height: 400px;
             }
         }
 
@@ -273,11 +282,11 @@
             }
 
             .page-header h1 {
-                font-size: 26px;
+                font-size: 25px;
             }
 
             #edit {
-                height: 330px;
+                height: 350px;
             }
         }
     </style>
@@ -288,12 +297,14 @@
     <!-- NAVBAR -->
 
     <nav class="navbar">
+
         <div class="logo">Code Playground</div>
 
         <button class="back-btn"
             onclick="window.location.href='../index.html'">
             ← Back
         </button>
+
     </nav>
 
     <!-- MAIN -->
@@ -302,13 +313,15 @@
 
         <div class="page-header">
             <span class="tag">BEGINNER · EPISODE 01</span>
-            <h1>EP1 — Hello World</h1>
+
+            <h1>EP1 — Sum of Two Numbers</h1>
+
             <p>Learn the basics of C++ programming.</p>
         </div>
 
         <div class="workspace">
 
-            <!-- PROBLEM PANEL -->
+            <!-- PROBLEM -->
 
             <section class="card">
 
@@ -318,51 +331,83 @@
 
                 <div class="card-content">
 
-                    <div class="problem-label">
-                        TASK 01
-                    </div>
+                    <div class="problem-label">TASK 01</div>
 
                     <h2 class="problem-title">
-                        แสดงผลตัวเลข
+                        Sum of Two Numbers
                     </h2>
 
                     <p class="problem-text">
-                        เขียนโปรแกรมภาษา C++ เพื่อแสดงตัวเลขจำนวนเต็ม
-                        2 ตัวออกทางหน้าจอ โดยใช้คำสั่ง cout
+                        รับจำนวนเต็มสองจำนวน A และ B
+                        แล้วจงหาผลบวกของ A และ B
                     </p>
 
                     <div class="divider"></div>
 
-                    <div class="problem-label">
-                        HINT
-                    </div>
+                    <div class="problem-label">INPUT</div>
+
+                    <p class="problem-text">
+                        จำนวนเต็มสองจำนวน A และ B
+                        โดยคั่นด้วยช่องว่าง
+                    </p>
+
+                    <div class="divider"></div>
+
+                    <div class="problem-label">OUTPUT</div>
+
+                    <p class="problem-text">
+                        แสดงผลบวกของ A และ B
+                    </p>
+
+                    <div class="divider"></div>
+
+                    <div class="problem-label">EXAMPLE</div>
+
+                    <div class="example">Input:
+3 5
+
+Output:
+8</div>
+
+                    <div class="divider"></div>
+
+                    <div class="problem-label">HINT</div>
 
                     <div class="info-box">
-                        ลองใช้คำสั่ง cout และเครื่องหมาย
-                        << เพื่อแสดงผลข้อมูล
+                        ลองใช้ cin เพื่อรับข้อมูล
+                        และ cout เพื่อแสดงผลลัพธ์
                     </div>
 
                 </div>
             </section>
 
-            <!-- CODE EDITOR -->
+            <!-- EDITOR -->
 
             <section class="card">
 
                 <div class="card-header editor-header">
+
                     <span>Code Editor</span>
-                    <span class="language">C++ 17</span>
+
+                    <span class="language">C++17</span>
+
                 </div>
 
                 <div id="edit"></div>
 
                 <div class="editor-footer">
-                    <span>● Ready to code</span>
 
-                    <button class="run-btn" id="runBtn"
-                        onclick="submitCode()">
+                    <span id="editorStatus">
+                        ● Loading editor...
+                    </span>
+
+                    <button class="run-btn"
+                        id="runBtn"
+                        onclick="submitCode()"
+                        disabled>
                         ▶ Run Code
                     </button>
+
                 </div>
 
             </section>
@@ -374,8 +419,11 @@
         <section class="card output-card">
 
             <div class="card-header output-header">
+
                 <span class="dot"></span>
+
                 Output Console
+
             </div>
 
             <div id="out">Your output will appear here...</div>
@@ -384,25 +432,38 @@
 
     </main>
 
+    <!-- JAVASCRIPT -->
+
     <script>
+
+        /* MONACO EDITOR */
+
+        let editor = null;
+        let editorReady = false;
+
         require.config({
             paths: {
                 vs: 'https://cdn.jsdelivr.net/npm/monaco-editor@0.44.0/min/vs'
             }
         });
 
-        let editor;
-
         require(['vs/editor/editor.main'], function () {
 
             editor = monaco.editor.create(
-                document.getElementById('edit'), {
+                document.getElementById('edit'),
+                {
                     value:
 `#include <bits/stdc++.h>
 using namespace std;
 
 int main() {
 
+    int a, b;
+    cin >> a >> b;
+
+    cout << a + b;
+
+    return 0;
 }`,
                     language: 'cpp',
                     theme: 'vs-dark',
@@ -416,182 +477,221 @@ int main() {
                 }
             );
 
+            editorReady = true;
+
+            document.getElementById('editorStatus').textContent =
+                '● Editor Ready';
+
+            document.getElementById('runBtn').disabled = false;
+
+            editor.layout();
+
+        }, function (err) {
+
+            document.getElementById('editorStatus').textContent =
+                'Editor failed to load';
+
+            document.getElementById('out').textContent =
+                'Could not load Monaco Editor. Check your internet connection and refresh the page.';
+
         });
 
 
-const testCases = [
-    { input: "3 5", expected: "8" },
-    { input: "10 20", expected: "30" },
-    { input: "-5 8", expected: "3" },
-    { input: "0 0", expected: "0" }
-];
+        /* TEST CASES */
 
-function encodeBase64(text) {
-    return btoa(unescape(encodeURIComponent(text)));
-}
+        const testCases = [
+            { input: "3 5", expected: "8" },
+            { input: "10 20", expected: "30" },
+            { input: "-5 8", expected: "3" },
+            { input: "0 0", expected: "0" }
+        ];
 
-function decodeBase64(text) {
-    if (!text) return "";
 
-    const binary = atob(text);
-    const bytes = Uint8Array.from(
-        binary,
-        c => c.charCodeAt(0)
-    );
+        /* ENCODING */
 
-    return new TextDecoder().decode(bytes);
-}
+        function encodeBase64(text) {
 
-async function submitCode() {
-    if (!editor) return;
+            const bytes = new TextEncoder().encode(text);
 
-    const code = editor.getValue();
-    const btn = document.getElementById('runBtn');
-    const out = document.getElementById('out');
+            let binary = '';
 
-    btn.disabled = true;
-    btn.textContent = 'Judging...';
+            bytes.forEach(byte => {
+                binary += String.fromCharCode(byte);
+            });
 
-    out.className = '';
-    out.textContent = 'Running test cases...\n';
+            return btoa(binary);
 
-    let passed = 0;
+        }
 
-    try {
-        for (let i = 0; i < testCases.length; i++) {
 
-            const test = testCases[i];
+        function decodeBase64(text) {
 
-            out.textContent +=
-                `\nTest Case ${i + 1}: Running...`;
+            if (!text) return '';
 
-            const res = await fetch(
-                'https://ce.judge0.com/submissions?base64_encoded=true&wait=true',
-                {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        source_code: encodeBase64(code),
-                        language_id: 54,
-                        stdin: encodeBase64(test.input)
-                    })
-                }
+            const binary = atob(text);
+
+            const bytes = Uint8Array.from(
+                binary,
+                c => c.charCodeAt(0)
             );
 
-            if (!res.ok) {
-                throw new Error('Judge0 error: ' + res.status);
-            }
+            return new TextDecoder().decode(bytes);
 
-            const data = await res.json();
-
-            const actual = decodeBase64(data.stdout).trim();
-            const expected = test.expected.trim();
-
-            if (data.status.id === 3 && actual === expected) {
-                passed++;
-
-                out.textContent += ' ✓ Passed';
-            }
-            else if (data.status.id === 3) {
-                out.textContent +=
-                    '\n   ✗ Wrong Answer' +
-                    '\n   Expected: ' + expected +
-                    '\n   Received: ' + actual;
-            }
-            else {
-                const error =
-                    decodeBase64(data.compile_output) ||
-                    decodeBase64(data.stderr) ||
-                    data.status.description;
-
-                out.textContent +=
-                    '\n   ✗ ' + data.status.description +
-                    '\n   ' + error;
-            }
         }
 
-        out.textContent +=
-            `\n\nResult: ${passed}/${testCases.length} test cases passed.`;
 
-        if (passed === testCases.length) {
-            out.textContent += '\nAccepted!';
-            out.className = 'success';
-        } else {
-            out.textContent += '\nNot Accepted';
-            out.className = 'error';
+        /* OUTPUT COMPARISON */
+
+        function normalizeOutput(text) {
+
+            return text
+                .replace(/\r\n/g, '\n')
+                .trim()
+                .split('\n')
+                .map(line => line.trim())
+                .join('\n');
+
         }
 
-        } catch (err) {
-            out.textContent += '\n\nError: ' + err.message;
-            out.className = 'error';
-        }
 
-            finally {
-                    btn.disabled = false;
-                    btn.textContent = '▶ Run Code';
-                }
-            }
+        /* SUBMIT CODE */
 
+        async function submitCode() {
+
+            if (!editorReady || !editor) return;
+
+            const code = editor.getValue();
+
+            const btn = document.getElementById('runBtn');
+
+            const out = document.getElementById('out');
 
             btn.disabled = true;
-            btn.textContent = 'Running...';
+
+            btn.textContent = 'Judging...';
 
             out.className = '';
-            out.textContent = 'Compiling and running your code...';
+
+            out.textContent = 'Starting test cases...\n';
+
+            let passed = 0;
 
             try {
 
-                const res = await fetch(
-                    'https://ce.judge0.com/submissions?base64_encoded=true&wait=true',
-                    {
-                        method: 'POST',
+                for (let i = 0; i < testCases.length; i++) {
 
-                        headers: {
-                            'Content-Type': 'application/json'
-                        },
+                    const test = testCases[i];
 
-                        body: JSON.stringify({
-                            source_code: encoded,
-                            language_id: 54,
-                            stdin: ''
-                        })
+                    const res = await fetch(
+                        'https://ce.judge0.com/submissions?base64_encoded=true&wait=true',
+                        {
+                            method: 'POST',
+
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+
+                            body: JSON.stringify({
+
+                                source_code: encodeBase64(code),
+
+                                language_id: 54,
+
+                                stdin: encodeBase64(test.input)
+
+                            })
+                        }
+                    );
+
+                    if (!res.ok) {
+
+                        throw new Error(
+                            'Judge0 server error: ' + res.status
+                        );
+
                     }
-                );
 
-                if (!res.ok) {
-                    throw new Error('Judge0 server error: ' + res.status);
+                    const data = await res.json();
+
+                    const actual = decodeBase64(data.stdout);
+
+                    const compileError = decodeBase64(
+                        data.compile_output
+                    );
+
+                    const runtimeError = decodeBase64(
+                        data.stderr
+                    );
+
+                    out.textContent +=
+                        `\nTest Case ${i + 1}: `;
+
+                    if (data.status.id === 3) {
+
+                        if (
+                            normalizeOutput(actual) ===
+                            normalizeOutput(test.expected)
+                        ) {
+
+                            passed++;
+
+                            out.textContent += '✓ Passed';
+
+                        } else {
+
+                            out.textContent +=
+                                '✗ Wrong Answer' +
+                                '\nExpected: ' + test.expected +
+                                '\nReceived: ' + actual;
+
+                        }
+
+                    } else {
+
+                        out.textContent +=
+                            '✗ ' + data.status.description;
+
+                        if (compileError) {
+
+                            out.textContent +=
+                                '\n' + compileError;
+
+                        } else if (runtimeError) {
+
+                            out.textContent +=
+                                '\n' + runtimeError;
+
+                        }
+
+                        if (
+                            data.status.id === 6 ||
+                            data.status.id === 7 ||
+                            data.status.id === 8 ||
+                            data.status.id === 9 ||
+                            data.status.id === 10 ||
+                            data.status.id === 11
+                        ) {
+
+                            break;
+
+                        }
+
+                    }
+
                 }
 
-                const data = await res.json();
+                out.textContent +=
+                    `\n\nResult: ${passed}/${testCases.length} passed`;
 
-                const decode = (value) => {
-                    if (!value) return '';
-                    const binary = atob(value);
-                    const bytes = Uint8Array.from(
-                        binary,
-                        c => c.charCodeAt(0)
-                    );
-                    return new TextDecoder().decode(bytes);
-                };
+                if (passed === testCases.length) {
 
-                const output = decode(data.stdout);
-                const error = decode(data.stderr);
-                const compile = decode(data.compile_output);
-
-                if (data.status.id === 3) {
-
-                    out.textContent =
-                        '✓ Accepted\n\n' + (output || '(No output)');
+                    out.textContent += '\n\nAccepted!';
 
                     out.className = 'success';
 
                 } else {
 
-                    out.textContent =
-                        '✕ ' + data.status.description +
-                        '\n\n' + (compile || error || data.message || 'Unknown error');
+                    out.textContent += '\n\nNot Accepted';
 
                     out.className = 'error';
 
@@ -599,16 +699,21 @@ async function submitCode() {
 
             } catch (err) {
 
-                out.textContent = 'Error: ' + err.message;
+                out.textContent +=
+                    '\n\nError: ' + err.message;
+
                 out.className = 'error';
 
             } finally {
 
                 btn.disabled = false;
+
                 btn.textContent = '▶ Run Code';
 
             }
+
         }
+
     </script>
 
 </body>
