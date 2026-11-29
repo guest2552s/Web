@@ -1,237 +1,62 @@
-<!DOCTYPE html>
-<!-- บอกเบราว์เซอร์ว่านี่คือเอกสาร HTML5 -->
-<html lang="th">
-<!-- เริ่มต้นเอกสาร HTML กำหนดภาษาเป็นไทย -->
+<!doctype html>
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <!-- กำหนดการเข้ารหัสตัวอักษรเป็น UTF-8 เพื่อให้แสดงภาษาไทย/อังกฤษได้ถูกต้อง -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- ปรับการแสดงผลให้เหมาะกับขนาดหน้าจอมือถือ/แท็บเล็ต -->
-    <title>My Pixel Art Game</title>
-    <!-- ข้อความที่จะแสดงบนแท็บของเบราว์เซอร์ -->
-    <style>
-
-
-        
-    /* ที่สร้างปุ่มมมมมมมมมมมมมมมมมมมมมมม */
-    #playButton {
-        position: absolute;
-
-        left: 250px;
-        top: 430px;
-
-        width: 200px;
-        height: 60px;
-
-        font-size: 24px;
-        cursor: pointer;
-
-        border: none;
-        border-radius: 10px;
-
-        background: #4CAF50;
-        color: white;
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Home</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0b0912;
+      color: #f4efff;
     }
-
-    #playButton:hover {
-        background: #45a049;
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 12% 0%, rgba(126, 78, 190, .16), transparent 36rem),
+        #0b0912;
     }
-        /* ที่สร้างปุ่มมมมมมมมมมมมมมมมมมมมมมม */
-
-    #profileButton{
-        position:absolute;
-
-        top:20px;
-        right:20px;
-
-        width:55px;
-        height:55px;
-
-        border:none;
-        border-radius:50%;
-
-        font-size:28px;
-
-        cursor:pointer;
-
-        background:#ffffff;
-        }
-
-
-
-        
-        /* ส่วนนี้คือ CSS ใช้จัดหน้าตา/สไตล์ของหน้าเว็บ */
-        body {
-            margin: 0;                     /* ลบขอบว่างรอบหน้าเว็บ */
-            background-color: #1f1f25;        /* สีพื้นหลังหน้าเว็บเป็นเทาเข้ม */
-            display: flex;                 /* ใช้ flexbox จัดตำแหน่ง */
-            justify-content: flex-start;       /* จัดกึ่งกลางแนวนอน */
-            align-items: flex-start;           /* จัดกึ่งกลางแนวตั้ง */
-            height: 100vh;                 /* ความสูงเต็มหน้าจอ */
-            overflow: hidden;              /* ซ่อนส่วนที่ล้นออกนอกจอ ไม่ให้มี scrollbar */
-        }
-        canvas {
-            border: 4px solid #fff;        /* ขอบสีขาวรอบ canvas หนา 4px */
-            image-rendering: pixelated;    /* ทำให้ภาพพิกเซลคมชัด ไม่เบลอตอนขยาย */
-            background-color: #444;        /* สีพื้นหลังของ canvas เอง */
-        }
-    </style>
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 18px;
+    }
+    a {
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 15px;
+      border: 1px solid #393047;
+      border-radius: 8px;
+      background: #17131f;
+      color: #e9e0f7;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background .16s ease, border-color .16s ease, transform .16s ease;
+    }
+    a:hover {
+      background: #241b31;
+      border-color: #8b63c7;
+      transform: translateY(-1px);
+    }
+    a:focus-visible { outline: 2px solid #b98af6; outline-offset: 3px; }
+    @media (max-width: 420px) {
+      nav { gap: 7px; padding: 14px; }
+      a { padding: 0 11px; font-size: 13px; }
+    }
+  </style>
 </head>
 <body>
-
-    <canvas id="gameCanvas" width="700" height="400"></canvas>
-
-
-    
-    <!-- ที่สร้างปุ่มมมมมมมมมมมมมมมมมมมมมมม v2-->
-    <button id="playButton" onclick="window.location.href='Code-Playground/'">
-    Playground
-    </button>
-    <!-- ที่สร้างปุ่มมมมมมมมมมมมมมมมมมมมมมม v2-->
-    <button id="profileButton">
-    👤
-    </button>
-
-
-    
-    <!-- พื้นที่วาดภาพ/เกม กำหนด id ไว้เรียกใช้ใน JavaScript ขนาด 400x400 พิกเซล -->
-
-    <script>
-
-        const profileButton = document.getElementById("profileButton");
-
-        profileButton.addEventListener("click", () => {
-
-         const token = localStorage.getItem("token");
-
-        if(token){
-        window.location.href = "Profile/";
-        }else{
-        window.location.href = "Login/";
-        }
-
-        });
-
-        
-        // ส่วนนี้คือ JavaScript ใช้ควบคุมการทำงานของเกม
-
-        const canvas = document.getElementById('gameCanvas');
-        // ดึง element canvas จาก HTML มาเก็บไว้ในตัวแปร canvas
-
-        const ctx = canvas.getContext('2d');
-        // ขอ "เครื่องมือวาดภาพ 2 มิติ" จาก canvas เก็บไว้ในตัวแปร ctx
-        // ทุกคำสั่งวาดภาพจะเรียกผ่าน ctx
-
-        // 1. โหลดไฟล์ Sprite Sheet
-        const playerSheet = new Image();
-        // สร้าง object รูปภาพเปล่าๆ ขึ้นมา
-
-        playerSheet.src = 'Asset/NPC.png';
-        // กำหนดไฟล์รูปที่จะโหลด (ต้องอยู่โฟลเดอร์เดียวกับไฟล์ html นี้)
-        // ===== Animated Background =====
-        const backgrounds = [];
-
-        for (let i = 1; i <= 3; i++) {
-        const bg = new Image();
-        bg.src = `Asset/bg${i}.png`;
-        backgrounds.push(bg);
-        }
-
-        let currentBg = 0;
-        let bgTimer = 0;
-        const bgSpeed = 30;
-// ===============================
-
-        // ตั้งค่าขนาดพิกเซลของตัวละคร (สมมุติตอนวาดมาเฟรมละ 32x32 พิกเซล)
-        const frameWidth = 128;
-        // ความกว้างของภาพ 1 เฟรม (1 ท่าทาง) ใน sprite sheet หน่วยพิกเซล
-        const frameHeight = 128;
-        // ความสูงของภาพ 1 เฟรม
-
-        // ข้อมูลของตัวละครและการเคลื่อนไหว
-        let playerX = 500;
-        // ตำแหน่งตัวละครบนแกน X (แนวนอน) บน canvas
-        let playerY = 300;
-        // ตำแหน่งตัวละครบนแกน Y (แนวตั้ง) บน canvas
-
-        let currentFrame = 0;
-        // เฟรมปัจจุบันที่กำลังแสดง (เริ่มที่ 0)
-        const totalFrames = 16;
-        // จำนวนเฟรมทั้งหมดที่มีใน sprite sheet (มี 3 ท่า)
-        let frameTimer = 0;
-        // ตัวนับเฟรม (รอบของ requestAnimationFrame) เพื่อหน่วงเวลาสลับภาพ
-        const frameSpeed = 5;
-        // ต้องนับครบกี่รอบถึงจะเปลี่ยนเฟรม (ยิ่งน้อย = สลับไว, ยิ่งมาก = สลับช้า)
-
-        function gameLoop() {
-            // ฟังก์ชันหลักที่ทำงานวนซ้ำตลอดเวลา เพื่อวาดภาพใหม่ทุกเฟรม (คล้าย "หัวใจ" ของเกม)
-
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            // ล้างภาพเก่าทั้งหมดบน canvas ก่อนวาดใหม่ (ไม่งั้นภาพจะซ้อนทับกันเลอะ)
-            // ===== Draw Animated Background =====
-            bgTimer++;
-
-            if (bgTimer >= bgSpeed) {
-               currentBg = (currentBg + 1) % backgrounds.length;
-               bgTimer = 0;
-             }
-
-             if (backgrounds[currentBg].complete) {
-               ctx.drawImage(
-               backgrounds[currentBg],
-               0,
-               0,
-               canvas.width,
-               canvas.height
-             );
-           }
-         // ====================================
-
-            // 2. คำนวณเพื่อสลับเฟรมภาพเคลื่อนไหว
-            frameTimer++;
-            // เพิ่มตัวนับทุกครั้งที่ลูปทำงาน
-
-            if (frameTimer >= frameSpeed) {
-                // ถ้านับครบตามที่กำหนด (13 ครั้ง) ให้เปลี่ยนเฟรม
-                currentFrame = (currentFrame + 1) % totalFrames;
-                // เปลี่ยนไปเฟรมถัดไป พอครบ 3 แล้ววนกลับไปเฟรม 0 ใหม่ (0 -> 1 -> 2 -> 0...)
-                frameTimer = 0;
-                // รีเซ็ตตัวนับกลับเป็น 0 เพื่อเริ่มนับใหม่
-            }
-
-            // 3. วาดภาพโดยตัดเอาเฉพาะเฟรมที่ต้องการมาจาก Sprite Sheet
-            if (playerSheet.complete) {
-                // ตรวจสอบว่ารูปโหลดเสร็จสมบูรณ์แล้วหรือยัง ก่อนจะวาด (กันรูปยังไม่มาแล้วพัง)
-
-                ctx.drawImage(
-                    playerSheet,
-                    // ภาพต้นฉบับ (sprite sheet ทั้งแผ่น)
-
-                    currentFrame * frameWidth, 0,
-                    // ตำแหน่งเริ่มตัดภาพในไฟล์ต้นฉบับ
-                    // X = เฟรมปัจจุบัน คูณ ความกว้างเฟรม (เลื่อนไปขวาทีละเฟรม)
-                    // Y = 0 (แถวบนสุด)
-
-                    frameWidth, frameHeight,
-                    // ขนาดพื้นที่ที่จะตัดออกมาจากต้นฉบับ (กว้าง x สูง ของ 1 เฟรม)
-
-                    playerX, playerY,
-                    // ตำแหน่งที่จะเอาภาพไปวางบน canvas
-
-                    128, 128
-                    // ขนาดที่จะแสดงผลจริงบนหน้าจอ (ในที่นี้เท่ากับขนาดต้นฉบับพอดี)
-                );
-            }
-
-            requestAnimationFrame(gameLoop);
-            // สั่งให้เบราว์เซอร์เรียก gameLoop ซ้ำอีกครั้งในเฟรมถัดไป (ทำให้เกิดการวนลูปไม่รู้จบ)
-        }
-
-        playerSheet.onload = function() {
-            // ฟังก์ชันนี้จะถูกเรียกอัตโนมัติ "เมื่อรูปโหลดเสร็จแล้วเท่านั้น"        
-            gameLoop();
-            // เริ่มต้นลูปเกมครั้งแรก
-        };
-    </script>
+  <nav aria-label="Main navigation">
+    <a href="MainMenu/" target="_blank" rel="noopener noreferrer">Main Menu</a>
+    <a href="Code-Playground/">CodePlayground</a>
+    <a href="Login/" target="_blank" rel="noopener noreferrer">Login</a>
+  </nav>
 </body>
 </html>
