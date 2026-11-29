@@ -1,85 +1,510 @@
+
 <!DOCTYPE html>
-<html>
-    <head>
-        <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.44.0/min/vs/loader.js"></script>
-        <title>grader</title>
-        <style>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-            .back-btn{
-            background:#35046d;
-            color:white;
-            border:none;
-            padding:10px 18px;
-            border-radius:8px;
-            cursor:pointer;
-            margin-bottom:15px;
-            font-size:16px;
+    <title>EP1 | Code Playground</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.44.0/min/vs/loader.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #100b1c;
+            color: #eeeaf5;
+            min-height: 100vh;
+        }
+
+        /* NAVBAR */
+
+        .navbar {
+            height: 65px;
+            background: #1a1229;
+            border-bottom: 1px solid #302143;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 5%;
+        }
+
+        .logo {
+            color: #c4a1ff;
+            font-size: 21px;
+            font-weight: bold;
+        }
+
+        .back-btn {
+            background: #302143;
+            color: white;
+            border: 1px solid #493363;
+            padding: 9px 17px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .back-btn:hover {
+            background: #493363;
+        }
+
+        /* MAIN */
+
+        .container {
+            max-width: 1250px;
+            margin: 35px auto;
+            padding: 0 25px;
+        }
+
+        .page-header {
+            margin-bottom: 25px;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #382453;
+            color: #cbaaff;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-bottom: 12px;
+        }
+
+        .page-header h1 {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .page-header p {
+            color: #a99eb9;
+            font-size: 14px;
+        }
+
+        /* LAYOUT */
+
+        .workspace {
+            display: grid;
+            grid-template-columns: 0.85fr 1.5fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .card {
+            background: #1a1427;
+            border: 1px solid #332541;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #332541;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .card-content {
+            padding: 22px;
+        }
+
+        /* PROBLEM */
+
+        .problem-label {
+            color: #b999f4;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .problem-title {
+            font-size: 21px;
+            margin-bottom: 15px;
+        }
+
+        .problem-text {
+            color: #c2b8ce;
+            line-height: 1.8;
+            font-size: 14px;
+        }
+
+        .divider {
+            height: 1px;
+            background: #332541;
+            margin: 20px 0;
+        }
+
+        .info-box {
+            background: #261b38;
+            border-left: 3px solid #a779ed;
+            padding: 13px;
+            border-radius: 5px;
+            color: #d8c9ed;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        /* EDITOR */
+
+        .editor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .language {
+            color: #bda1e8;
+            font-size: 12px;
+            background: #302143;
+            padding: 6px 11px;
+            border-radius: 6px;
+        }
+
+        #edit {
+            width: 100%;
+            height: 430px;
+        }
+
+        .editor-footer {
+            padding: 13px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid #332541;
+        }
+
+        .editor-footer span {
+            color: #9388a2;
+            font-size: 12px;
+        }
+
+        .run-btn {
+            background: #854bd1;
+            color: white;
+            border: none;
+            padding: 11px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .run-btn:hover {
+            background: #a16bea;
+            transform: translateY(-1px);
+        }
+
+        .run-btn:disabled {
+            opacity: 0.6;
+            cursor: wait;
+            transform: none;
+        }
+
+        /* OUTPUT */
+
+        .output-card {
+            margin-top: 20px;
+        }
+
+        .output-header {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            background: #a779ed;
+            border-radius: 50%;
+        }
+
+        #out {
+            background: #100d18;
+            min-height: 90px;
+            padding: 18px;
+            color: #b9c5d3;
+            font-family: Consolas, monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            line-height: 1.7;
+        }
+
+        .success {
+            color: #75dba4 !important;
+        }
+
+        .error {
+            color: #ff8585 !important;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 800px) {
+            .workspace {
+                grid-template-columns: 1fr;
             }
 
-            .back-btn:hover{
-            background:#4b078f;
+            #edit {
+                height: 380px;
             }
-            
-            #edit{
-                width: 50%;
-                height: 300px;
-                border: 1px solid #35046d;
-                display: flex;  
-                justify-content: flex-end;
-                align-items: flex-end; 
+
+            .container {
+                margin-top: 25px;
             }
-        </style>
-    </head>
-    <body>
-        <button class="back-btn" onclick="window.location.href='../index.html'">
-         Grader
+        }
+
+        @media (max-width: 480px) {
+            .navbar {
+                padding: 0 15px;
+            }
+
+            .container {
+                padding: 0 14px;
+            }
+
+            .page-header h1 {
+                font-size: 26px;
+            }
+
+            #edit {
+                height: 330px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+
+    <nav class="navbar">
+        <div class="logo">Code Playground</div>
+
+        <button class="back-btn"
+            onclick="window.location.href='../index.html'">
+            ← Back
         </button>
+    </nav>
 
-        
-        <h1>EP1</h1>
-        <p>cout 2 ตัวเลขมา</p>
-        <div id="edit"></div>
-        <button onclick="submitCode()">ส่ง</button>
-        <h3>ผล:</h3>
-        <div id="out"></div>
+    <!-- MAIN -->
 
-        <script>
-            require.config({ paths: { vs: 'https://cdn.jsdelivr.net/npm/monaco-editor@0.44.0/min/vs' } });
-            let editor;
+    <main class="container">
 
-            require(['vs/editor/editor.main'], function(){
-                editor = monaco.editor.create(document.getElementById('edit'), {
-                    value: '#include<bits/stdc++.h>\nusing namespace std;\nint main(){\n\n}',
+        <div class="page-header">
+            <span class="tag">BEGINNER · EPISODE 01</span>
+            <h1>EP1 — Hello World</h1>
+            <p>Learn the basics of C++ programming.</p>
+        </div>
+
+        <div class="workspace">
+
+            <!-- PROBLEM PANEL -->
+
+            <section class="card">
+
+                <div class="card-header">
+                    Problem Description
+                </div>
+
+                <div class="card-content">
+
+                    <div class="problem-label">
+                        TASK 01
+                    </div>
+
+                    <h2 class="problem-title">
+                        แสดงผลตัวเลข
+                    </h2>
+
+                    <p class="problem-text">
+                        เขียนโปรแกรมภาษา C++ เพื่อแสดงตัวเลขจำนวนเต็ม
+                        2 ตัวออกทางหน้าจอ โดยใช้คำสั่ง cout
+                    </p>
+
+                    <div class="divider"></div>
+
+                    <div class="problem-label">
+                        HINT
+                    </div>
+
+                    <div class="info-box">
+                        ลองใช้คำสั่ง cout และเครื่องหมาย
+                        << เพื่อแสดงผลข้อมูล
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- CODE EDITOR -->
+
+            <section class="card">
+
+                <div class="card-header editor-header">
+                    <span>Code Editor</span>
+                    <span class="language">C++ 17</span>
+                </div>
+
+                <div id="edit"></div>
+
+                <div class="editor-footer">
+                    <span>● Ready to code</span>
+
+                    <button class="run-btn" id="runBtn"
+                        onclick="submitCode()">
+                        ▶ Run Code
+                    </button>
+                </div>
+
+            </section>
+
+        </div>
+
+        <!-- OUTPUT -->
+
+        <section class="card output-card">
+
+            <div class="card-header output-header">
+                <span class="dot"></span>
+                Output Console
+            </div>
+
+            <div id="out">Your output will appear here...</div>
+
+        </section>
+
+    </main>
+
+    <script>
+        require.config({
+            paths: {
+                vs: 'https://cdn.jsdelivr.net/npm/monaco-editor@0.44.0/min/vs'
+            }
+        });
+
+        let editor;
+
+        require(['vs/editor/editor.main'], function () {
+
+            editor = monaco.editor.create(
+                document.getElementById('edit'), {
+                    value:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+
+}`,
                     language: 'cpp',
                     theme: 'vs-dark',
-                });
-            });
+                    automaticLayout: true,
+                    fontSize: 15,
+                    minimap: {
+                        enabled: false
+                    },
+                    scrollBeyondLastLine: false,
+                    roundedSelection: true
+                }
+            );
 
-            async function submitCode() {
-                const code = editor.getValue();
-                const encoded = btoa(unescape(encodeURIComponent(code)));
-                document.getElementById('out').innerHTML = 'กำลังรัน...';
+        });
+
+        async function submitCode() {
+
+            if (!editor) return;
+
+            const code = editor.getValue();
+            const btn = document.getElementById('runBtn');
+            const out = document.getElementById('out');
+
+            const encoded = btoa(
+                unescape(encodeURIComponent(code))
+            );
+
+            btn.disabled = true;
+            btn.textContent = 'Running...';
+
+            out.className = '';
+            out.textContent = 'Compiling and running your code...';
+
+            try {
+
                 const res = await fetch(
-                    'https://ce.judge0.com/submissions?base64_encoded=true&wait=true',{
+                    'https://ce.judge0.com/submissions?base64_encoded=true&wait=true',
+                    {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+
                         body: JSON.stringify({
                             source_code: encoded,
                             language_id: 54,
-                            stdin: '',
+                            stdin: ''
                         })
                     }
-                )
+                );
+
+                if (!res.ok) {
+                    throw new Error('Judge0 server error: ' + res.status);
+                }
+
                 const data = await res.json();
-                const output = data.stdout ? atob(data.stdout).trim() : '';
-                const error = data.stderr ? atob(data.stderr).trim() : '';
+
+                const decode = (value) => {
+                    if (!value) return '';
+                    const binary = atob(value);
+                    const bytes = Uint8Array.from(
+                        binary,
+                        c => c.charCodeAt(0)
+                    );
+                    return new TextDecoder().decode(bytes);
+                };
+
+                const output = decode(data.stdout);
+                const error = decode(data.stderr);
+                const compile = decode(data.compile_output);
+
                 if (data.status.id === 3) {
-                   document.getElementById('out').innerHTML = 'Output: ' + output;
+
+                    out.textContent =
+                        '✓ Accepted\n\n' + (output || '(No output)');
+
+                    out.className = 'success';
+
+                } else {
+
+                    out.textContent =
+                        '✕ ' + data.status.description +
+                        '\n\n' + (compile || error || data.message || 'Unknown error');
+
+                    out.className = 'error';
+
                 }
-                else{
-                    document.getElementById('out').innerHTML = 'Error: ' + error;
-                }
+
+            } catch (err) {
+
+                out.textContent = 'Error: ' + err.message;
+                out.className = 'error';
+
+            } finally {
+
+                btn.disabled = false;
+                btn.textContent = '▶ Run Code';
+
             }
-        </script>
-    </body>
+        }
+    </script>
+
+</body>
 </html>
