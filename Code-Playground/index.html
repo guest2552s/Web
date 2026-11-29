@@ -483,220 +483,45 @@ int main() {
         });
 
 
-        /* TEST CASES */
-
-        const testCases = [
-            { input: "3 5", expected: "8" },
-            { input: "10 20", expected: "30" },
-            { input: "-5 8", expected: "3" },
-            { input: "0 0", expected: "0" }
-        ];
-
-
-        /* ENCODING */
-
-        function encodeBase64(text) {
-
-            const bytes = new TextEncoder().encode(text);
-
-            let binary = '';
-
-            bytes.forEach(byte => {
-                binary += String.fromCharCode(byte);
-            });
-
-            return btoa(binary);
-
-        }
-
-
-        function decodeBase64(text) {
-
-            if (!text) return '';
-
-            const binary = atob(text);
-
-            const bytes = Uint8Array.from(
-                binary,
-                c => c.charCodeAt(0)
-            );
-
-            return new TextDecoder().decode(bytes);
-
-        }
-
-
-        /* OUTPUT COMPARISON */
-
-        function normalizeOutput(text) {
-
-            return text
-                .replace(/\r\n/g, '\n')
-                .trim()
-                .split('\n')
-                .map(line => line.trim())
-                .join('\n');
-
-        }
-
-
-        /* SUBMIT CODE */
-
         async function submitCode() {
-
             if (!editorReady || !editor) return;
 
-            const code = editor.getValue();
-
-            const btn = document.getElementById('runBtn');
-
-            const out = document.getElementById('out');
+            const btn = document.getElementById("runBtn");
+            const out = document.getElementById("out");
 
             btn.disabled = true;
-
-            btn.textContent = 'Judging...';
-
-            out.className = '';
-
-            out.textContent = 'Starting test cases...\n';
-
-            let passed = 0;
+            btn.textContent = "Judging...";
+            out.className = "";
+            out.textContent = "Starting test cases...";
 
             try {
+                const response = await fetch("/api/run", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ source_code: editor.getValue() })
+                });
 
-                for (let i = 0; i < testCases.length; i++) {
-
-                    const test = testCases[i];
-
-                    const res = await fetch(
-                        'https://ce.judge0.com/submissions?base64_encoded=true&wait=true',
-                        {
-                            method: 'POST',
-
-                            headers: {
-                                'Content-Type': 'application/json'
-                            },
-
-                            body: JSON.stringify({
-
-                                source_code: encodeBase64(code),
-
-                                language_id: 54,
-
-                                stdin: encodeBase64(test.input)
-
-                            })
-                        }
-                    );
-
-                    if (!res.ok) {
-
-                        throw new Error(
-                            'Judge0 server error: ' + res.status
-                        );
-
-                    }
-
-                    const data = await res.json();
-
-                    const actual = decodeBase64(data.stdout);
-
-                    const compileError = decodeBase64(
-                        data.compile_output
-                    );
-
-                    const runtimeError = decodeBase64(
-                        data.stderr
-                    );
-
-                    out.textContent +=
-                        `\nTest Case ${i + 1}: `;
-
-                    if (data.status.id === 3) {
-
-                        if (
-                            normalizeOutput(actual) ===
-                            normalizeOutput(test.expected)
-                        ) {
-
-                            passed++;
-
-                            out.textContent += '✓ Passed';
-
-                        } else {
-
-                            out.textContent +=
-                                '✗ Wrong Answer' +
-                                '\nReceived: ' + actual;
-
-                        }
-
-                    } else {
-
-                        out.textContent +=
-                            '✗ ' + data.status.description;
-
-                        if (compileError) {
-
-                            out.textContent +=
-                                '\n' + compileError;
-
-                        } else if (runtimeError) {
-
-                            out.textContent +=
-                                '\n' + runtimeError;
-
-                        }
-
-                        if (
-                            data.status.id === 6 ||
-                            data.status.id === 7 ||
-                            data.status.id === 8 ||
-                            data.status.id === 9 ||
-                            data.status.id === 10 ||
-                            data.status.id === 11
-                        ) {
-
-                            break;
-
-                        }
-
-                    }
-
+                const result = await response.json();
+                if (!response.ok) {
+                    throw new Error(result.error || "Could not run the tests.");
                 }
 
-                out.textContent +=
-                    `\n\nResult: ${passed}/${testCases.length} passed`;
+                const lines = result.results.map(
+                    (test, index) => `Test Case ${index + 1}: ${test.status}`
+                );
 
-                if (passed === testCases.length) {
+                out.textContent =
+                    lines.join("\\n") +
+                    `\\n\\nResult: ${result.passed}/${result.total} passed`;
 
-                    out.textContent += '\n\nAccepted!';
-
-                    out.className = 'success';
-
-                } else {
-
-                    out.textContent += '\n\nNot Accepted';
-
-                    out.className = 'error';
-
-                }
-
-            } catch (err) {
-
-                out.textContent +=
-                    '\n\nError: ' + err.message;
-
-                out.className = 'error';
-
+                out.className = result.passed === result.total ? "success" : "error";
+            } catch (error) {
+                out.textContent = error.message;
+                out.className = "error";
             } finally {
-
                 btn.disabled = false;
-
-                btn.textContent = '▶ Run Code';
-
+                btn.textContent = "▶ Run Code";
             }
-
         }
 
     </script>
