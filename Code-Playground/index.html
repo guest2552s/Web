@@ -418,17 +418,122 @@ int main() {
 
         });
 
-        async function submitCode() {
 
-            if (!editor) return;
+const testCases = [
+    { input: "3 5", expected: "8" },
+    { input: "10 20", expected: "30" },
+    { input: "-5 8", expected: "3" },
+    { input: "0 0", expected: "0" }
+];
 
-            const code = editor.getValue();
-            const btn = document.getElementById('runBtn');
-            const out = document.getElementById('out');
+function encodeBase64(text) {
+    return btoa(unescape(encodeURIComponent(text)));
+}
 
-            const encoded = btoa(
-                unescape(encodeURIComponent(code))
+function decodeBase64(text) {
+    if (!text) return "";
+
+    const binary = atob(text);
+    const bytes = Uint8Array.from(
+        binary,
+        c => c.charCodeAt(0)
+    );
+
+    return new TextDecoder().decode(bytes);
+}
+
+async function submitCode() {
+    if (!editor) return;
+
+    const code = editor.getValue();
+    const btn = document.getElementById('runBtn');
+    const out = document.getElementById('out');
+
+    btn.disabled = true;
+    btn.textContent = 'Judging...';
+
+    out.className = '';
+    out.textContent = 'Running test cases...\n';
+
+    let passed = 0;
+
+    try {
+        for (let i = 0; i < testCases.length; i++) {
+
+            const test = testCases[i];
+
+            out.textContent +=
+                `\nTest Case ${i + 1}: Running...`;
+
+            const res = await fetch(
+                'https://ce.judge0.com/submissions?base64_encoded=true&wait=true',
+                {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        source_code: encodeBase64(code),
+                        language_id: 54,
+                        stdin: encodeBase64(test.input)
+                    })
+                }
             );
+
+            if (!res.ok) {
+                throw new Error('Judge0 error: ' + res.status);
+            }
+
+            const data = await res.json();
+
+            const actual = decodeBase64(data.stdout).trim();
+            const expected = test.expected.trim();
+
+            if (data.status.id === 3 && actual === expected) {
+                passed++;
+
+                out.textContent += ' ✓ Passed';
+            }
+            else if (data.status.id === 3) {
+                out.textContent +=
+                    '\n   ✗ Wrong Answer' +
+                    '\n   Expected: ' + expected +
+                    '\n   Received: ' + actual;
+            }
+            else {
+                const error =
+                    decodeBase64(data.compile_output) ||
+                    decodeBase64(data.stderr) ||
+                    data.status.description;
+
+                out.textContent +=
+                    '\n   ✗ ' + data.status.description +
+                    '\n   ' + error;
+            }
+        }
+
+        out.textContent +=
+            `\n\nResult: ${passed}/${testCases.length} test cases passed.`;
+
+        if (passed === testCases.length) {
+            out.textContent += '\nAccepted!';
+            out.className = 'success';
+        } else {
+            out.textContent += '\nNot Accepted';
+            out.className = 'error';
+        }
+
+        } catch (err) {
+            out.textContent += '\n\nError: ' + err.message;
+            out.className = 'error';
+        }
+
+            finally {
+                    btn.disabled = false;
+                    btn.textContent = '▶ Run Code';
+                }
+            }
+
 
             btn.disabled = true;
             btn.textContent = 'Running...';
