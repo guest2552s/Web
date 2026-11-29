@@ -511,8 +511,8 @@ int main() {
                 );
 
                 out.textContent =
-                    lines.join("\\n") +
-                    `\\n\\nResult: ${result.passed}/${result.total} passed`;
+                    lines.join("\n") +
+                    `\n\nResult: ${result.passed}/${result.total} passed`;
 
                 out.className = result.passed === result.total ? "success" : "error";
             } catch (error) {
