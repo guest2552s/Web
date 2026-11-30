@@ -51,12 +51,21 @@
             display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
             margin-top: 10px;
         }
-        .test-box { min-width: 0; padding: 11px; border-radius: 7px; background: #211b32; }
-        .test-box strong {
-            display: block; margin-bottom: 7px; color: #a99dbd;
-            font-size: 10px; letter-spacing: .5px;
+        .test-box { min-width: 0; padding: 12px; border: 1px solid #514568; border-radius: 8px; background: #171421; }
+        .test-box-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+        .test-box strong { color: #d0c2e6; font-size: 11px; letter-spacing: .7px; }
+        .test-box code {
+            display: block; min-height: 36px; padding: 9px 10px; border: 1px solid #443858;
+            border-radius: 6px; background: #0e0c16; color: #fff4d6;
+            font: 600 16px/1.5 Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere;
         }
-        .test-box code { color: #46453d; font: 13px Consolas, monospace; white-space: pre-wrap; }
+        .copy-test-btn {
+            padding: 6px 8px; border: 1px solid #806b9a; border-radius: 5px;
+            background: #302641; color: #e2d3ff; cursor: pointer;
+            font: 9px "Press Start 2P", monospace;
+        }
+        .copy-test-btn:hover { background: #46365e; }
+        .copy-test-btn:focus-visible { outline: 2px solid #d6b779; outline-offset: 2px; }
         .next-btn {
             width: 100%; margin-top: 5px; padding: 12px; border: 1px solid #d8c7a8;
             border-radius: 8px; background: #302641; color: #e0c28d;
@@ -147,8 +156,14 @@
             <article class="info-card">
                 <h2 class="info-heading">ตัวอย่าง (Test Case)</h2>
                 <div class="testcase">
-                    <div class="test-box"><strong>INPUT</strong><code>3 5</code></div>
-                    <div class="test-box"><strong>OUTPUT</strong><code>8</code></div>
+                    <div class="test-box">
+                        <div class="test-box-head"><strong>INPUT</strong><button class="copy-test-btn" onclick="copyTestCase('testInput', this)">COPY</button></div>
+                        <code id="testInput">3 5</code>
+                    </div>
+                    <div class="test-box">
+                        <div class="test-box-head"><strong>OUTPUT</strong><button class="copy-test-btn" onclick="copyTestCase('testOutput', this)">COPY</button></div>
+                        <code id="testOutput">8</code>
+                    </div>
                 </div>
             </article>
 
@@ -301,6 +316,31 @@
                 submitBtn.disabled = false;
                 runBtn.textContent = '▶ Run';
             }
+        }
+
+        async function copyTestCase(elementId, button) {
+            const value = document.getElementById(elementId).textContent;
+            try {
+                await navigator.clipboard.writeText(value);
+            } catch (error) {
+                const helper = document.createElement('textarea');
+                helper.value = value;
+                helper.style.position = 'fixed';
+                helper.style.opacity = '0';
+                document.body.appendChild(helper);
+                helper.select();
+                document.execCommand('copy');
+                helper.remove();
+            }
+            const oldLabel = button.textContent;
+            button.textContent = 'COPIED!';
+            button.style.background = '#263326';
+            button.style.borderColor = '#91b68a';
+            button.style.color = '#b9d6ad';
+            setTimeout(function () {
+                button.textContent = oldLabel;
+                button.removeAttribute('style');
+            }, 1300);
         }
 
         function runCode() { sendCode('run'); }
