@@ -65,7 +65,7 @@ async function runSingle(sourceCode, stdin) {
   const stdout = decodeBase64(result.stdout);
   const status = result.status?.description || "Unknown status";
 
-  if (result.status?.id === 6 || compileOutput) {
+  if (result.status?.id === 6) {
     const diagnostic = compileOutput || stderr || "Compilation failed.";
     return {
       kind: "compile_error",
