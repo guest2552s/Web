@@ -9,12 +9,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
   <style>
     :root {
-      color-scheme: light;
-      --page: #e9e5dc;
-      --ink: #45443c;
-      --muted: #817d72;
-      --shadow: #b6ad9e;
-      --accent: #718365;
+      color-scheme: dark;
+      --page: #0b0912;
+      --ink: #f4efff;
+      --muted: #b9add1;
+      --accent: #a78bfa;
     }
     * { box-sizing: border-box; }
     body {
@@ -25,7 +24,7 @@
       padding: 24px;
       overflow: hidden;
       background:
-        radial-gradient(ellipse at 50% 42%, #faf8f2 0%, #f1eee7 34%, transparent 70%),
+        radial-gradient(ellipse at 50% 42%, #292044 0%, #171226 38%, transparent 72%),
         var(--page);
       color: var(--ink);
     }
@@ -37,22 +36,22 @@
     h1 {
       margin: 0;
       padding: 0 12px 22px;
-      color: #f8f5ed;
+      color: #f4efff;
       font-family: "Press Start 2P", monospace;
       font-size: clamp(2rem, 8vw, 5.5rem);
       line-height: 1.65;
       letter-spacing: .025em;
       overflow-wrap: anywhere;
       text-shadow:
-        1px 1px 0 #d8d0c2,
-        2px 2px 0 #c9c0b1,
-        3px 3px 0 #b9b09f,
-        4px 4px 0 #a89f8e,
-        5px 5px 0 #968d7d,
-        6px 6px 0 #817969,
-        7px 7px 0 #6d6659,
-        8px 8px 0 #5a544a,
-        10px 13px 18px #514b4038;
+        1px 1px 0 #d8c8ff,
+        2px 2px 0 #bba5f5,
+        3px 3px 0 #a58be8,
+        4px 4px 0 #8b70d1,
+        5px 5px 0 #745bb7,
+        6px 6px 0 #5c4698,
+        7px 7px 0 #493778,
+        8px 8px 0 #352858,
+        10px 13px 22px #00000099;
       user-select: none;
     }
     .tagline-wrap {
@@ -75,6 +74,7 @@
       margin-left: 5px;
       vertical-align: -0.13em;
       background: var(--accent);
+      box-shadow: 0 0 12px #a78bfa99;
       animation: blink 1s steps(2, start) infinite;
     }
     @keyframes blink { to { visibility: hidden; } }
