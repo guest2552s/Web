@@ -11,9 +11,9 @@
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         :root {
-            --page: #e9e5dc; --panel: #f5f2eb; --panel-soft: #eeebe3;
-            --border: #d8d1c4; --muted: #827d72; --text: #393832;
-            --cyan: #8b927c; --gold: #b18b55; --green: #718365;
+            --page: #0b0912; --panel: #171326; --panel-soft: #211b32;
+            --border: #39314d; --muted: #a99dbd; --text: #f0eafa;
+            --cyan: #a78bfa; --gold: #d6b779; --green: #91b68a;
         }
         body {
             min-height: 100vh; padding: 28px; background: var(--page);
@@ -24,13 +24,13 @@
             width: min(1500px, 100%); min-height: calc(100vh - 56px);
             margin: auto; display: grid; grid-template-columns: minmax(330px, 0.78fr) minmax(0, 1.22fr);
             background: var(--panel); border: 1px solid var(--border);
-            box-shadow: 0 12px 35px #625b4d18;
+            box-shadow: 0 12px 35px #00000055;
         }
         .problem-panel { min-width: 0; padding: 24px; border-right: 1px solid var(--border); }
         .episode-tag {
             display: inline-flex; align-items: center; gap: 7px; padding: 7px 11px;
-            margin-bottom: 13px; border: 1px solid #dfd1b8; border-radius: 20px;
-            background: #eee5d5; color: #8a6a3d; font-size: 11px; font-weight: 700;
+            margin-bottom: 13px; border: 1px solid #51416f; border-radius: 20px;
+            background: #2b2340; color: #d6b779; font-size: 11px; font-weight: 700;
         }
         .episode-title { font-size: 23px; line-height: 1.45; margin-bottom: 18px; }
         .section-line { height: 1px; background: var(--border); margin: 0 0 16px; }
@@ -40,26 +40,26 @@
         }
         .info-heading {
             display: flex; align-items: center; gap: 8px; margin-bottom: 9px;
-            color: #777469; font-size: 12px; font-weight: 700;
+            color: #b0a5c2; font-size: 12px; font-weight: 700;
         }
         .info-heading::before {
             content: ""; width: 7px; height: 7px; flex: 0 0 7px;
             border-radius: 50%; background: var(--cyan);
         }
-        .info-content { color: #49483f; font-size: 14px; line-height: 1.8; white-space: pre-wrap; }
+        .info-content { color: #e3dced; font-size: 14px; line-height: 1.8; white-space: pre-wrap; }
         .testcase {
             display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
             margin-top: 10px;
         }
-        .test-box { min-width: 0; padding: 11px; border-radius: 7px; background: #e6e2d9; }
+        .test-box { min-width: 0; padding: 11px; border-radius: 7px; background: #211b32; }
         .test-box strong {
-            display: block; margin-bottom: 7px; color: #817d72;
+            display: block; margin-bottom: 7px; color: #a99dbd;
             font-size: 10px; letter-spacing: .5px;
         }
         .test-box code { color: #46453d; font: 13px Consolas, monospace; white-space: pre-wrap; }
         .next-btn {
             width: 100%; margin-top: 5px; padding: 12px; border: 1px solid #d8c7a8;
-            border-radius: 8px; background: #eee6d8; color: #80643b;
+            border-radius: 8px; background: #302641; color: #e0c28d;
             cursor: pointer; font-weight: 700;
         }
         .next-btn:disabled { opacity: .55; cursor: not-allowed; }
@@ -67,11 +67,11 @@
         .work-panel { min-width: 0; display: flex; flex-direction: column; }
         .editor-topbar {
             height: 43px; padding: 0 14px; display: flex; align-items: center;
-            justify-content: space-between; gap: 12px; background: #eeebe3;
+            justify-content: space-between; gap: 12px; background: #211b32;
             border-bottom: 1px solid var(--border);
         }
-        .file-name { color: #777469; font: 12px Consolas, monospace; }
-        .file-name::before { content: "●"; color: #89917b; margin-right: 8px; }
+        .file-name { color: #b0a5c2; font: 12px Consolas, monospace; }
+        .file-name::before { content: "●"; color: #a78bfa; margin-right: 8px; }
         .actions { display: flex; gap: 8px; }
         .action-btn {
             padding: 8px 13px; border-radius: 6px; cursor: pointer;
@@ -80,13 +80,13 @@
         }
         .action-btn:hover:not(:disabled) { filter: brightness(1.2); transform: translateY(-1px); }
         .action-btn:disabled { opacity: .5; cursor: wait; }
-        .run-btn { border: 1px solid #d9c4a5; background: #eee5d7; color: #896b43; }
-        .submit-btn { border: 1px solid #c8d0bd; background: #e7ebdf; color: #617253; }
-        #edit { width: 100%; height: min(56vh, 570px); min-height: 320px; background: #faf8f2; }
-        .terminal { flex: 1; min-height: 185px; background: #e6e2d9; border-top: 4px solid #3a4034; }
+        .run-btn { border: 1px solid #66517f; background: #302641; color: #e0c28d; }
+        .submit-btn { border: 1px solid #52684e; background: #263326; color: #a9c69e; }
+        #edit { width: 100%; height: min(56vh, 570px); min-height: 320px; background: #171421; }
+        .terminal { flex: 1; min-height: 185px; background: #211b32; border-top: 4px solid #3a4034; }
         .terminal-bar {
             height: 35px; display: flex; align-items: center; justify-content: space-between;
-            padding: 0 13px; border-bottom: 1px solid #ded9ce; color: #777469;
+            padding: 0 13px; border-bottom: 1px solid #39314d; color: #b0a5c2;
             font: 10px "Press Start 2P", monospace;
         }
         .terminal-dots { display: flex; gap: 6px; }
@@ -94,21 +94,21 @@
         .terminal-dots i:nth-child(2) { background: #c6a36e; }
         .terminal-dots i:nth-child(3) { background: #87967a; }
         .clear-btn { border: 0; background: transparent; color: #817d72; cursor: pointer; font: 10px Consolas, monospace; }
-        .input-area { padding: 12px 16px; border-bottom: 1px solid #ded9ce; }
-        .input-area label { display: block; margin-bottom: 8px; color: #777469; font: 9px "Press Start 2P", monospace; }
+        .input-area { padding: 12px 16px; border-bottom: 1px solid #39314d; }
+        .input-area label { display: block; margin-bottom: 8px; color: #b0a5c2; font: 9px "Press Start 2P", monospace; }
         #customInput {
             display: block; width: 100%; min-height: 70px; resize: vertical; padding: 10px;
-            border: 1px solid #d8d2c6; border-radius: 6px; outline: none;
-            background: #20241e; color: #46453d; font: 13px/1.6 Consolas, monospace;
+            border: 1px solid #39314d; border-radius: 6px; outline: none;
+            background: #171421; color: #e3dced; font: 13px/1.6 Consolas, monospace;
         }
-        #customInput:focus { border-color: #a7a18f; }
+        #customInput:focus { border-color: #a78bfa; }
         .input-area p { margin-top: 7px; color: #817d72; font-size: 11px; }
         #out {
-            min-height: 145px; padding: 18px; color: #aab3c5;
+            min-height: 145px; padding: 18px; color: #d7cce8;
             font: 13px/1.8 Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere;
         }
         .success { color: var(--green) !important; }
-        .error { color: #b36e61 !important; }
+        .error { color: #f08b91 !important; }
         @media (max-width: 850px) {
             body { padding: 12px; }
             .workspace { min-height: calc(100vh - 24px); grid-template-columns: 1fr; }
@@ -191,8 +191,8 @@
         });
 
         require(['vs/editor/editor.main'], function () {
-            monaco.editor.defineTheme('warm-neutral', {
-                base: 'vs',
+            monaco.editor.defineTheme('spk-dark', {
+                base: 'vs-dark',
                 inherit: true,
                 rules: [
                     { token: 'comment', foreground: '8A897E', fontStyle: 'italic' },
@@ -202,22 +202,22 @@
                     { token: 'type', foreground: '557C83' }
                 ],
                 colors: {
-                    'editor.background': '#FAF8F2',
-                    'editor.foreground': '#45443C',
-                    'editorLineNumber.foreground': '#AAA69B',
-                    'editorLineNumber.activeForeground': '#6E6A60',
-                    'editorCursor.foreground': '#827D70',
-                    'editor.selectionBackground': '#DCD7C980',
-                    'editor.inactiveSelectionBackground': '#E8E3D980',
-                    'editor.lineHighlightBackground': '#F1EFE8',
-                    'editorIndentGuide.background': '#E4E0D6',
-                    'editorIndentGuide.activeBackground': '#C8C1B4'
+                    'editor.background': '#171421',
+                    'editor.foreground': '#E3DCED',
+                    'editorLineNumber.foreground': '#746b85',
+                    'editorLineNumber.activeForeground': '#c9bddb',
+                    'editorCursor.foreground': '#c4a7ff',
+                    'editor.selectionBackground': '#59447780',
+                    'editor.inactiveSelectionBackground': '#3c315080',
+                    'editor.lineHighlightBackground': '#211b2d',
+                    'editorIndentGuide.background': '#30283d',
+                    'editorIndentGuide.activeBackground': '#655477'
                 }
             });
             editor = monaco.editor.create(document.getElementById('edit'), {
                 value: '#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    \n    return 0;\n}',
                 language: 'cpp',
-                theme: 'warm-neutral',
+                theme: 'spk-dark',
                 automaticLayout: true,
                 fontSize: 15,
                 minimap: { enabled: false },
@@ -286,7 +286,7 @@
                     if (allPassed) {
                         document.getElementById('nextBtn').disabled = false;
                         document.getElementById('nextNote').textContent = 'ผ่านทุก Test Case แล้ว! ไปด่านถัดไปได้';
-                        document.getElementById('nextNote').style.color = '#718365';
+                        document.getElementById('nextNote').style.color = '#91b68a';
                     } else {
                         document.getElementById('nextBtn').disabled = true;
                         document.getElementById('nextNote').textContent = 'ยังไม่ผ่านทุก Test Case ลองแก้โค้ดแล้ว Submit อีกครั้ง';
