@@ -3,63 +3,130 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SPKGrader | Episode Select</title>
+  <title>SPKGrader | Game Mode</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
   <style>
-    :root { color-scheme: dark; --bg:#0b0912; --panel:#171326; --panel2:#211b32; --line:#39314d; --text:#f4efff; --muted:#b9add1; --purple:#a78bfa; --gold:#d6b779; --green:#91b68a; }
+    :root { color-scheme:dark; --bg:#0b0912; --panel:#171326; --panel2:#211b32; --line:#39314d; --text:#f4efff; --muted:#b9add1; --purple:#a78bfa; --gold:#d6b779; --green:#91b68a; }
     * { box-sizing:border-box; }
-    body { min-height:100vh; margin:0; padding:28px; color:var(--text); font-family:Arial,"Noto Sans Thai",sans-serif; background:radial-gradient(ellipse at 50% 0%,#292044 0%,#171226 38%,transparent 75%),var(--bg); }
+    body { min-height:100vh; margin:0; padding:26px; color:var(--text); font-family:Arial,"Noto Sans Thai",sans-serif; background:radial-gradient(ellipse at 50% 0%,#292044 0%,#171226 38%,transparent 75%),var(--bg); }
     .shell { width:min(1050px,100%); margin:0 auto; }
-    .top { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:48px; }
+    .top { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:48px; }
     .brand { color:var(--text); font:clamp(12px,2vw,17px) "Press Start 2P",monospace; text-decoration:none; text-shadow:3px 3px #493778; }
     .back { color:var(--muted); text-decoration:none; font-size:13px; border:1px solid var(--line); border-radius:7px; padding:10px 13px; background:var(--panel); }
     .back:hover { color:white; border-color:var(--purple); }
-    .eyebrow { color:var(--gold); font:10px "Press Start 2P",monospace; letter-spacing:.04em; }
-    h1 { margin:16px 0 12px; font:clamp(20px,4vw,32px)/1.6 "Press Start 2P",monospace; text-shadow:4px 4px #493778; }
+    .eyebrow { color:var(--gold); font:10px/1.8 "Press Start 2P",monospace; }
+    h1 { margin:17px 0 12px; font:clamp(19px,4vw,31px)/1.6 "Press Start 2P",monospace; text-shadow:4px 4px #493778; }
     .intro { margin:0; color:var(--muted); font-size:15px; line-height:1.8; }
-    .section-title { margin:42px 0 16px; font:12px "Press Start 2P",monospace; color:#d7c9ef; }
-    .episodes { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; }
-    .episode { display:flex; flex-direction:column; min-height:210px; padding:20px; border:1px solid var(--line); border-radius:11px; background:linear-gradient(145deg,#211b32,#151120); box-shadow:0 12px 30px #00000030; }
-    .episode-tag { color:var(--gold); font:9px "Press Start 2P",monospace; }
-    .episode h2 { margin:22px 0 9px; font-size:20px; }
-    .episode p { margin:0 0 22px; color:var(--muted); font-size:14px; line-height:1.7; }
-    .play { display:inline-flex; align-items:center; justify-content:center; align-self:flex-start; margin-top:auto; padding:11px 14px; border:1px solid #7a659b; border-radius:6px; background:#302641; color:#f4efff; text-decoration:none; font:9px "Press Start 2P",monospace; line-height:1.7; }
-    .play:hover { background:#46365e; border-color:var(--purple); }
-    .locked { opacity:.58; }
-    .locked .play { cursor:not-allowed; border-color:var(--line); background:#211b32; color:#9489a6; }
-    footer { margin-top:42px; color:#81778f; font-size:12px; text-align:center; }
-    @media(max-width:560px) { body{padding:18px;} .top{margin-bottom:36px;} .episode{min-height:190px;} }
+    .section-title { margin:42px 0 18px; color:#d7c9ef; font:11px/1.8 "Press Start 2P",monospace; }
+    .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(245px,1fr)); gap:17px; }
+    .card { display:flex; flex-direction:column; min-height:205px; padding:20px; border:1px solid var(--line); border-radius:11px; background:linear-gradient(145deg,#211b32,#151120); box-shadow:0 12px 30px #00000030; }
+    .tag { color:var(--gold); font:9px/1.8 "Press Start 2P",monospace; }
+    .card h2 { margin:20px 0 9px; font-size:20px; }
+    .card p { margin:0 0 20px; color:var(--muted); font-size:14px; line-height:1.7; }
+    .action { display:inline-flex; align-items:center; justify-content:center; align-self:flex-start; margin-top:auto; padding:11px 14px; border:1px solid #7a659b; border-radius:6px; background:#302641; color:#f4efff; text-decoration:none; font:9px/1.8 "Press Start 2P",monospace; }
+    .action:hover { background:#46365e; border-color:var(--purple); }
+    .locked { opacity:.55; }
+    .locked .action { color:#9489a6; background:#211b32; border-color:var(--line); cursor:not-allowed; }
+    .path { position:relative; display:grid; gap:14px; }
+    .path-step { display:grid; grid-template-columns:42px 1fr; gap:15px; align-items:start; }
+    .step-number { display:grid; place-items:center; width:38px; height:38px; border:1px solid #75628f; border-radius:9px; background:#302641; color:#e7d9ff; font:11px "Press Start 2P",monospace; }
+    .step-card { padding:18px; border:1px solid var(--line); border-radius:10px; background:linear-gradient(145deg,#211b32,#151120); }
+    .step-card h2 { margin:0 0 8px; font-size:17px; }
+    .step-card p { margin:0 0 14px; color:var(--muted); font-size:14px; line-height:1.7; }
+    .step-card .action { margin-top:0; }
+    .future { opacity:.58; }
+    .notice { margin-top:20px; padding:13px 15px; border:1px solid #51416f; border-radius:8px; background:#211b32aa; color:var(--muted); font-size:13px; line-height:1.7; }
+    footer { margin-top:44px; color:#81778f; font-size:12px; text-align:center; }
+    @media(max-width:560px) { body{padding:18px;} .top{margin-bottom:34px;} }
   </style>
 </head>
 <body>
   <main class="shell">
     <header class="top">
       <a class="brand" href="/MainMenu/">SPKGrader</a>
-      <a class="back" href="/MainMenu/">← Back to Home</a>
+      <a class="back" href="/MainMenu/">← Change Mode</a>
     </header>
     <section>
-      <div class="eyebrow">YOUR CODING JOURNEY</div>
-      <h1>CHOOSE AN EPISODE</h1>
-      <p class="intro">Start with the basics, solve each challenge, and build your programming skills one step at a time.</p>
+      <div class="eyebrow" id="eyebrow">YOUR CODING JOURNEY</div>
+      <h1 id="pageTitle">CHOOSE YOUR MODE</h1>
+      <p class="intro" id="pageIntro">Choose how you want to practise and improve your C++ skills.</p>
     </section>
-    <h2 class="section-title">AVAILABLE EPISODES</h2>
-    <section class="episodes" aria-label="Episodes">
-      <article class="episode">
-        <div class="episode-tag">EPISODE 1 · AVAILABLE</div>
-        <h2>First Steps in C++</h2>
-        <p>Learn how to read two integers and print their sum.</p>
-        <a class="play" href="/Code-Playground/">▶ PLAY EPISODE</a>
-      </article>
-      <article class="episode locked">
-        <div class="episode-tag">EPISODE 2 · COMING SOON</div>
-        <h2>Next Challenge</h2>
-        <p>More coding challenges will be added here.</p>
-        <span class="play" aria-disabled="true">LOCKED</span>
-      </article>
+    <section id="storyView" hidden>
+      <h2 class="section-title">STORY · LEARNING PATH</h2>
+      <div class="path">
+        <article class="path-step">
+          <div class="step-number">01</div>
+          <div class="step-card">
+            <div class="tag">CHAPTER 1 · AVAILABLE NOW</div>
+            <h2>First Steps — Input &amp; Output</h2>
+            <p>Start with the foundations of C++: read values with <code>cin</code>, display answers with <code>cout</code>, and solve your first programming challenge.</p>
+            <a class="action" href="/Code-Playground/">▶ START CHAPTER</a>
+          </div>
+        </article>
+        <article class="path-step future">
+          <div class="step-number">02</div>
+          <div class="step-card">
+            <div class="tag">UPCOMING</div>
+            <h2>Decisions &amp; Conditions</h2>
+            <p>Build on the basics and learn how programs make decisions.</p>
+          </div>
+        </article>
+        <article class="path-step future">
+          <div class="step-number">03</div>
+          <div class="step-card">
+            <div class="tag">UPCOMING</div>
+            <h2>Loops &amp; Repetition</h2>
+            <p>Learn to repeat instructions and solve more involved tasks.</p>
+          </div>
+        </article>
+        <article class="path-step future">
+          <div class="step-number">04</div>
+          <div class="step-card">
+            <div class="tag">UPCOMING</div>
+            <h2>Advanced Problem Solving</h2>
+            <p>The path will continue toward challenging algorithms and advanced problems.</p>
+          </div>
+        </article>
+      </div>
+      <div class="notice">Story Mode is designed as a structured progression. Complete the foundations before moving on to harder topics. Later chapters are planned and are not playable yet.</div>
+    </section>
+    <section id="casualView" hidden>
+      <h2 class="section-title">PROBLEM COLLECTION</h2>
+      <p class="intro">All available problems are gathered here. Pick any problem you want; there is no required order or fixed learning path.</p>
+      <div class="cards" style="margin-top:20px">
+        <article class="card">
+          <div class="tag">C++ · BEGINNER · AVAILABLE</div>
+          <h2>Sum of Two Integers</h2>
+          <p>Read two integers A and B, then print their sum. A quick practice problem for input and output.</p>
+          <a class="action" href="/Code-Playground/">▶ SOLVE PROBLEM</a>
+        </article>
+      </div>
+      <div class="notice">This is the start of the Casual problem bank. Only the first problem is currently connected; more problems can be added to this collection later.</div>
     </section>
     <footer>SPKGrader · Learn by solving. Grow by building.</footer>
   </main>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const mode = params.get("mode");
+    const storyView = document.getElementById("storyView");
+    const casualView = document.getElementById("casualView");
+    if (mode === "story") {
+      document.title = "SPKGrader | Story Mode";
+      document.getElementById("eyebrow").textContent = "YOUR LEARNING ADVENTURE";
+      document.getElementById("pageTitle").textContent = "STORY MODE";
+      document.getElementById("pageIntro").textContent = "Follow the learning path from your first cin and cout to increasingly difficult C++ concepts and advanced problem solving.";
+      storyView.hidden = false;
+    } else if (mode === "casual") {
+      document.title = "SPKGrader | Casual Mode";
+      document.getElementById("eyebrow").textContent = "PICK YOUR NEXT CHALLENGE";
+      document.getElementById("pageTitle").textContent = "CASUAL MODE";
+      document.getElementById("pageIntro").textContent = "No fixed route. Browse the available problem collection and solve whichever challenge you feel like.";
+      casualView.hidden = false;
+    } else {
+      document.title = "SPKGrader | Choose a Mode";
+    }
+  </script>
 </body>
 </html>
