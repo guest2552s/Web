@@ -11,9 +11,9 @@
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         :root {
-            --page: #101116; --panel: #151720; --panel-soft: #1b1e29;
-            --border: #282c39; --muted: #858da1; --text: #edf0f7;
-            --cyan: #16c8e8; --gold: #d99b25; --green: #49d69b;
+            --page: #171a16; --panel: #20241e; --panel-soft: #292e26;
+            --border: #3a4034; --muted: #a5a58f; --text: #eee9dc;
+            --cyan: #9aa783; --gold: #c49a58; --green: #9eaf83;
         }
         body {
             min-height: 100vh; padding: 28px; background: var(--page);
@@ -24,13 +24,13 @@
             width: min(1500px, 100%); min-height: calc(100vh - 56px);
             margin: auto; display: grid; grid-template-columns: minmax(330px, 0.78fr) minmax(0, 1.22fr);
             background: var(--panel); border: 1px solid var(--border);
-            box-shadow: 0 12px 40px #0005;
+            box-shadow: 0 12px 40px #080a0750;
         }
         .problem-panel { min-width: 0; padding: 24px; border-right: 1px solid var(--border); }
         .episode-tag {
             display: inline-flex; align-items: center; gap: 7px; padding: 7px 11px;
-            margin-bottom: 13px; border: 1px solid #5a431c; border-radius: 20px;
-            background: #302719; color: #efb744; font-size: 11px; font-weight: 700;
+            margin-bottom: 13px; border: 1px solid #62513a; border-radius: 20px;
+            background: #393126; color: #d6b77e; font-size: 11px; font-weight: 700;
         }
         .episode-title { font-size: 23px; line-height: 1.45; margin-bottom: 18px; }
         .section-line { height: 1px; background: var(--border); margin: 0 0 16px; }
@@ -40,26 +40,26 @@
         }
         .info-heading {
             display: flex; align-items: center; gap: 8px; margin-bottom: 9px;
-            color: #aeb8cb; font-size: 12px; font-weight: 700;
+            color: #c0bca9; font-size: 12px; font-weight: 700;
         }
         .info-heading::before {
             content: ""; width: 7px; height: 7px; flex: 0 0 7px;
             border-radius: 50%; background: var(--cyan);
         }
-        .info-content { color: #d7dce7; font-size: 14px; line-height: 1.8; white-space: pre-wrap; }
+        .info-content { color: #e1ddcf; font-size: 14px; line-height: 1.8; white-space: pre-wrap; }
         .testcase {
             display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
             margin-top: 10px;
         }
-        .test-box { min-width: 0; padding: 11px; border-radius: 7px; background: #0d0f14; }
+        .test-box { min-width: 0; padding: 11px; border-radius: 7px; background: #171a16; }
         .test-box strong {
-            display: block; margin-bottom: 7px; color: #7e879b;
+            display: block; margin-bottom: 7px; color: #a09b87;
             font-size: 10px; letter-spacing: .5px;
         }
-        .test-box code { color: #e2e7f1; font: 13px Consolas, monospace; white-space: pre-wrap; }
+        .test-box code { color: #e8e2d3; font: 13px Consolas, monospace; white-space: pre-wrap; }
         .next-btn {
-            width: 100%; margin-top: 5px; padding: 12px; border: 1px solid #654b1b;
-            border-radius: 8px; background: #2d2618; color: #e9ae37;
+            width: 100%; margin-top: 5px; padding: 12px; border: 1px solid #66563a;
+            border-radius: 8px; background: #393326; color: #d7b978;
             cursor: pointer; font-weight: 700;
         }
         .next-btn:disabled { opacity: .55; cursor: not-allowed; }
@@ -67,11 +67,11 @@
         .work-panel { min-width: 0; display: flex; flex-direction: column; }
         .editor-topbar {
             height: 43px; padding: 0 14px; display: flex; align-items: center;
-            justify-content: space-between; gap: 12px; background: #171a23;
+            justify-content: space-between; gap: 12px; background: #292e26;
             border-bottom: 1px solid var(--border);
         }
-        .file-name { color: #a5aec2; font: 12px Consolas, monospace; }
-        .file-name::before { content: "●"; color: var(--cyan); margin-right: 8px; }
+        .file-name { color: #c2bda9; font: 12px Consolas, monospace; }
+        .file-name::before { content: "●"; color: #a7ad8d; margin-right: 8px; }
         .actions { display: flex; gap: 8px; }
         .action-btn {
             padding: 8px 13px; border-radius: 6px; cursor: pointer;
@@ -80,35 +80,35 @@
         }
         .action-btn:hover:not(:disabled) { filter: brightness(1.2); transform: translateY(-1px); }
         .action-btn:disabled { opacity: .5; cursor: wait; }
-        .run-btn { border: 1px solid #79502d; background: #38271d; color: #ff9c57; }
-        .submit-btn { border: 1px solid #126176; background: #12303a; color: #20d2ed; }
-        #edit { width: 100%; height: min(56vh, 570px); min-height: 320px; background: #1e1e1e; }
-        .terminal { flex: 1; min-height: 185px; background: #0c0e13; border-top: 4px solid #292e3b; }
+        .run-btn { border: 1px solid #796044; background: #40372b; color: #d5b27b; }
+        .submit-btn { border: 1px solid #59664b; background: #30392c; color: #c0c99e; }
+        #edit { width: 100%; height: min(56vh, 570px); min-height: 320px; background: #22261f; }
+        .terminal { flex: 1; min-height: 185px; background: #171a16; border-top: 4px solid #3a4034; }
         .terminal-bar {
             height: 35px; display: flex; align-items: center; justify-content: space-between;
-            padding: 0 13px; border-bottom: 1px solid #252936; color: #929bb0;
+            padding: 0 13px; border-bottom: 1px solid #343a30; color: #b0aa96;
             font: 10px "Press Start 2P", monospace;
         }
         .terminal-dots { display: flex; gap: 6px; }
-        .terminal-dots i { width: 7px; height: 7px; display: block; border-radius: 50%; background: #ed6868; }
-        .terminal-dots i:nth-child(2) { background: #e8b94e; }
-        .terminal-dots i:nth-child(3) { background: #55c985; }
-        .clear-btn { border: 0; background: transparent; color: #788196; cursor: pointer; font: 10px Consolas, monospace; }
-        .input-area { padding: 12px 16px; border-bottom: 1px solid #252936; }
-        .input-area label { display: block; margin-bottom: 8px; color: #8d9bb2; font: 9px "Press Start 2P", monospace; }
+        .terminal-dots i { width: 7px; height: 7px; display: block; border-radius: 50%; background: #b87565; }
+        .terminal-dots i:nth-child(2) { background: #c49a58; }
+        .terminal-dots i:nth-child(3) { background: #84966d; }
+        .clear-btn { border: 0; background: transparent; color: #9c9a87; cursor: pointer; font: 10px Consolas, monospace; }
+        .input-area { padding: 12px 16px; border-bottom: 1px solid #343a30; }
+        .input-area label { display: block; margin-bottom: 8px; color: #b4ad96; font: 9px "Press Start 2P", monospace; }
         #customInput {
             display: block; width: 100%; min-height: 70px; resize: vertical; padding: 10px;
-            border: 1px solid #303747; border-radius: 6px; outline: none;
-            background: #11141b; color: #e1e7f2; font: 13px/1.6 Consolas, monospace;
+            border: 1px solid #454b3e; border-radius: 6px; outline: none;
+            background: #20241e; color: #e8e2d3; font: 13px/1.6 Consolas, monospace;
         }
-        #customInput:focus { border-color: #168ca4; }
-        .input-area p { margin-top: 7px; color: #778298; font-size: 11px; }
+        #customInput:focus { border-color: #8b9671; }
+        .input-area p { margin-top: 7px; color: #a09b87; font-size: 11px; }
         #out {
             min-height: 145px; padding: 18px; color: #aab3c5;
             font: 13px/1.8 Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere;
         }
         .success { color: var(--green) !important; }
-        .error { color: #ff8585 !important; }
+        .error { color: #d28b78 !important; }
         @media (max-width: 850px) {
             body { padding: 12px; }
             .workspace { min-height: calc(100vh - 24px); grid-template-columns: 1fr; }
@@ -191,10 +191,33 @@
         });
 
         require(['vs/editor/editor.main'], function () {
+            monaco.editor.defineTheme('forest-workshop', {
+                base: 'vs-dark',
+                inherit: true,
+                rules: [
+                    { token: 'comment', foreground: '8D967C', fontStyle: 'italic' },
+                    { token: 'keyword', foreground: 'C6A875' },
+                    { token: 'number', foreground: 'C99B72' },
+                    { token: 'string', foreground: 'B8A77E' },
+                    { token: 'type', foreground: 'A9B58F' }
+                ],
+                colors: {
+                    'editor.background': '#22261F',
+                    'editor.foreground': '#E8E2D3',
+                    'editorLineNumber.foreground': '#777D6D',
+                    'editorLineNumber.activeForeground': '#D4C8A9',
+                    'editorCursor.foreground': '#D2BD91',
+                    'editor.selectionBackground': '#59634A80',
+                    'editor.inactiveSelectionBackground': '#59634A45',
+                    'editor.lineHighlightBackground': '#2B3028',
+                    'editorIndentGuide.background': '#3A4034',
+                    'editorIndentGuide.activeBackground': '#777F65'
+                }
+            });
             editor = monaco.editor.create(document.getElementById('edit'), {
                 value: '#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    \n    return 0;\n}',
                 language: 'cpp',
-                theme: 'vs-dark',
+                theme: 'forest-workshop',
                 automaticLayout: true,
                 fontSize: 15,
                 minimap: { enabled: false },
@@ -263,7 +286,7 @@
                     if (allPassed) {
                         document.getElementById('nextBtn').disabled = false;
                         document.getElementById('nextNote').textContent = 'ผ่านทุก Test Case แล้ว! ไปด่านถัดไปได้';
-                        document.getElementById('nextNote').style.color = '#49d69b';
+                        document.getElementById('nextNote').style.color = '#a9b98b';
                     } else {
                         document.getElementById('nextBtn').disabled = true;
                         document.getElementById('nextNote').textContent = 'ยังไม่ผ่านทุก Test Case ลองแก้โค้ดแล้ว Submit อีกครั้ง';
