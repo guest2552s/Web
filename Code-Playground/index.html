@@ -94,6 +94,15 @@
         .terminal-dots i:nth-child(2) { background: #e8b94e; }
         .terminal-dots i:nth-child(3) { background: #55c985; }
         .clear-btn { border: 0; background: transparent; color: #788196; cursor: pointer; font: 10px Consolas, monospace; }
+        .input-area { padding: 12px 16px; border-bottom: 1px solid #252936; }
+        .input-area label { display: block; margin-bottom: 8px; color: #8d9bb2; font: 9px "Press Start 2P", monospace; }
+        #customInput {
+            display: block; width: 100%; min-height: 70px; resize: vertical; padding: 10px;
+            border: 1px solid #303747; border-radius: 6px; outline: none;
+            background: #11141b; color: #e1e7f2; font: 13px/1.6 Consolas, monospace;
+        }
+        #customInput:focus { border-color: #168ca4; }
+        .input-area p { margin-top: 7px; color: #778298; font-size: 11px; }
         #out {
             min-height: 145px; padding: 18px; color: #aab3c5;
             font: 13px/1.8 Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere;
@@ -113,6 +122,8 @@
             .editor-topbar { padding: 0 9px; }
             .action-btn { padding: 8px 9px; font-size: 8px; }
             #edit { height: 360px; min-height: 280px; }
+            .input-area { padding: 10px; }
+            .input-area label { font-size: 8px; }
         }
     </style>
 </head>
@@ -160,7 +171,12 @@
                     <span>TERMINAL</span>
                     <button class="clear-btn" onclick="clearOutput()">clear</button>
                 </div>
-                <pre id="out">Code Quest v1.0 — พิมพ์โค้ดแล้วกด Run เพื่อเริ่มต้น</pre>
+                <div class="input-area">
+                    <label for="customInput">CUSTOM INPUT (stdin)</label>
+                    <textarea id="customInput" placeholder="Type input here... Example: 3 5"></textarea>
+                    <p>Run ใช้ Input นี้เท่านั้น · Submit ใช้ Test Case ของโจทย์</p>
+                </div>
+                <pre id="out">Code Quest v1.0 — ใส่ Input แล้วกด Run เพื่อทดลองโค้ด</pre>
             </section>
         </section>
     </main>
@@ -194,42 +210,64 @@
             document.getElementById('out').className = 'error';
         });
 
-        async function judgeCode(isSubmit) {
+        async function sendCode(mode) {
             if (!editorReady || !editor || isBusy) return;
             const runBtn = document.getElementById('runBtn');
             const submitBtn = document.getElementById('submitBtn');
             const out = document.getElementById('out');
-
             isBusy = true;
             runBtn.disabled = true;
             submitBtn.disabled = true;
             runBtn.textContent = 'WAIT...';
             out.className = '';
-            out.textContent = 'Running test cases...';
+            out.textContent = mode === 'run' ? 'Compiling and running your code...' : 'Checking official test cases...';
 
             try {
+                const payload = { source_code: editor.getValue(), mode: mode };
+                if (mode === 'run') {
+                    payload.stdin = document.getElementById('customInput').value;
+                }
+
                 const response = await fetch('/api/run', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ source_code: editor.getValue() })
+                    body: JSON.stringify(payload)
                 });
                 const result = await response.json();
-                if (!response.ok) throw new Error(result.error || 'Could not run the tests.');
+                if (!response.ok) throw new Error(result.error || 'Could not run the code.');
 
-                const lines = result.results.map(function (test, index) {
-                    return 'Test Case ' + (index + 1) + ': ' + test.status;
-                });
-                out.textContent = lines.join('\n') + '\n\nResult: ' + result.passed + '/' + result.total + ' passed';
-                const allPassed = result.total > 0 && result.passed === result.total;
-                out.className = allPassed ? 'success' : 'error';
+                if (mode === 'run') {
+                    if (result.kind === 'compile_error') {
+                        out.textContent = 'COMPILATION ERROR\n\n' + result.diagnostic + '\n\n' + result.hint;
+                        out.className = 'error';
+                    } else if (result.kind === 'runtime_error') {
+                        out.textContent = 'PROGRAM STATUS: ' + result.status +
+                            (result.stdout ? '\n\nOUTPUT:\n' + result.stdout : '') +
+                            (result.stderr ? '\n\nERROR DETAILS:\n' + result.stderr : '') +
+                            '\n\n' + result.hint;
+                        out.className = 'error';
+                    } else {
+                        out.textContent = 'PROGRAM FINISHED\n\n' +
+                            (result.stdout ? 'OUTPUT:\n' + result.stdout : '(No output)') +
+                            (result.stderr ? '\n\nMESSAGES:\n' + result.stderr : '');
+                        out.className = 'success';
+                    }
+                } else {
+                    const lines = result.results.map(function (test, index) {
+                        return 'Test Case ' + (index + 1) + ': ' + test.status;
+                    });
+                    out.textContent = lines.join('\n') + '\n\nResult: ' + result.passed + '/' + result.total + ' passed';
+                    const allPassed = result.total > 0 && result.passed === result.total;
+                    out.className = allPassed ? 'success' : 'error';
 
-                if (isSubmit && allPassed) {
-                    document.getElementById('nextBtn').disabled = false;
-                    document.getElementById('nextNote').textContent = 'ผ่านทุก Test Case แล้ว! ไปด่านถัดไปได้';
-                    document.getElementById('nextNote').style.color = '#49d69b';
-                } else if (isSubmit) {
-                    document.getElementById('nextBtn').disabled = true;
-                    document.getElementById('nextNote').textContent = 'ยังไม่ผ่านทุก Test Case ลองแก้โค้ดแล้ว Submit อีกครั้ง';
+                    if (allPassed) {
+                        document.getElementById('nextBtn').disabled = false;
+                        document.getElementById('nextNote').textContent = 'ผ่านทุก Test Case แล้ว! ไปด่านถัดไปได้';
+                        document.getElementById('nextNote').style.color = '#49d69b';
+                    } else {
+                        document.getElementById('nextBtn').disabled = true;
+                        document.getElementById('nextNote').textContent = 'ยังไม่ผ่านทุก Test Case ลองแก้โค้ดแล้ว Submit อีกครั้ง';
+                    }
                 }
             } catch (error) {
                 out.textContent = error.message;
@@ -242,8 +280,8 @@
             }
         }
 
-        function runCode() { judgeCode(false); }
-        function submitCode() { judgeCode(true); }
+        function runCode() { sendCode('run'); }
+        function submitCode() { sendCode('submit'); }
         function clearOutput() {
             const out = document.getElementById('out');
             out.textContent = '';
