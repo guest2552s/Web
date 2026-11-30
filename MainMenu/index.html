@@ -22,7 +22,7 @@
       display: grid;
       place-items: center;
       padding: 24px;
-      overflow: hidden;
+      overflow-x: hidden;
       background:
         radial-gradient(ellipse at 50% 42%, #292044 0%, #171226 38%, transparent 72%),
         var(--page);
@@ -67,6 +67,7 @@
       box-shadow: 0 5px 0 #493778, 0 10px 24px #00000066;
       font: 12px "Press Start 2P", monospace;
       text-decoration: none;
+      cursor: pointer;
       transition: transform .15s, filter .15s, box-shadow .15s;
     }
     .start-btn:hover {
@@ -79,6 +80,96 @@
       box-shadow: 0 2px 0 #493778, 0 5px 12px #00000066;
     }
     .start-btn:focus-visible { outline: 3px solid #d6b779; outline-offset: 5px; }
+    .mode-section {
+      width: min(900px, 100%);
+      margin: 0 auto;
+      padding: 0 12px 70px;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(-28px);
+      max-height: 0;
+      overflow: hidden;
+      pointer-events: none;
+      transition: opacity .55s ease, transform .65s cubic-bezier(.2,.8,.2,1), max-height .75s ease, margin .65s ease;
+    }
+    .mode-section.open {
+      margin-top: 70px;
+      opacity: 1;
+      transform: translateY(0);
+      max-height: 650px;
+      pointer-events: auto;
+    }
+    .mode-heading {
+      margin-bottom: 14px;
+      color: #d6b779;
+      font: 10px/1.8 "Press Start 2P", monospace;
+    }
+    .mode-subtitle { color: var(--muted); font-size: 14px; line-height: 1.7; margin-bottom: 42px; }
+    .mode-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+    .mode-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 190px;
+      padding: 28px 20px;
+      border: 1px solid #51416f;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #211b32, #151120);
+      color: var(--ink);
+      text-decoration: none;
+      box-shadow: 0 12px 30px #00000044;
+      transition: transform .2s, border-color .2s, box-shadow .2s;
+    }
+    .mode-card:hover, .mode-card:focus-visible {
+      transform: translateY(-7px);
+      border-color: var(--accent);
+      box-shadow: 0 18px 36px #00000066, 0 0 22px #a78bfa22;
+      outline: none;
+    }
+    .mode-icon { font-size: 28px; margin-bottom: 20px; }
+    .mode-name { font: 12px/1.8 "Press Start 2P", monospace; color: #f4efff; }
+    .mode-short { margin-top: 12px; color: var(--muted); font-size: 13px; }
+    .mode-tooltip {
+      position: absolute;
+      z-index: 3;
+      left: 50%;
+      bottom: calc(100% + 13px);
+      width: min(310px, 88vw);
+      padding: 16px;
+      border: 1px solid #75628f;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #302742, #1b1728);
+      color: #eee7fa;
+      box-shadow: 0 16px 40px #00000099, inset 0 1px #ffffff12;
+      font: 13px/1.7 Arial, "Noto Sans Thai", sans-serif;
+      text-align: left;
+      opacity: 0;
+      visibility: hidden;
+      transform: translate(-50%, 9px) scale(.96);
+      transform-origin: bottom center;
+      transition: opacity .2s ease, transform .2s ease, visibility .2s;
+      pointer-events: none;
+    }
+    .mode-tooltip::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      width: 12px;
+      height: 12px;
+      background: #211b30;
+      border-right: 1px solid #75628f;
+      border-bottom: 1px solid #75628f;
+      transform: translate(-50%, -6px) rotate(45deg);
+    }
+    .mode-card:hover .mode-tooltip, .mode-card:focus-visible .mode-tooltip {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, 0) scale(1);
+    }
+    .mode-tooltip strong { display: block; margin-bottom: 7px; color: #d6b779; font-size: 13px; }
+    .mode-hint { margin-top: 24px; color: #82778f; font-size: 11px; }
     .tagline-wrap {
       min-height: 58px;
       display: flex;
@@ -103,8 +194,15 @@
       animation: blink 1s steps(2, start) infinite;
     }
     @keyframes blink { to { visibility: hidden; } }
+    @media (max-width: 600px) {
+      .mode-grid { grid-template-columns: 1fr; gap: 34px; }
+      .mode-section.open { margin-top: 54px; }
+      .mode-tooltip { bottom: auto; top: calc(100% + 10px); }
+      .mode-tooltip::after { top: -6px; transform: translate(-50%, 0) rotate(225deg); }
+    }
     @media (prefers-reduced-motion: reduce) {
       .cursor { animation: none; }
+      .mode-section, .mode-card, .mode-tooltip { transition: none; }
     }
   </style>
 </head>
@@ -114,10 +212,41 @@
     <div class="tagline-wrap">
       <span id="tagline" aria-live="polite"></span><span class="cursor" aria-hidden="true"></span>
     </div>
-    <a class="start-btn" href="/MainMenu1/">▶ START</a>
+    <button class="start-btn" id="startBtn" type="button" aria-expanded="false" aria-controls="modeSection">▶ START</button>
+    <section class="mode-section" id="modeSection" aria-hidden="true">
+      <div class="mode-heading">CHOOSE YOUR GAME MODE</div>
+      <p class="mode-subtitle">Pick how you want to learn and play C++.</p>
+      <div class="mode-grid">
+        <a class="mode-card" href="/MainMenu1/?mode=story">
+          <span class="mode-tooltip"><strong>Story Mode</strong>Follow a guided learning journey. Begin with basic input and output using <code>cin</code> and <code>cout</code>, then progress through increasingly difficult topics and challenges.</span>
+          <span class="mode-icon" aria-hidden="true">📖</span>
+          <span class="mode-name">1. STORY</span>
+          <span class="mode-short">A guided path from beginner to advanced</span>
+        </a>
+        <a class="mode-card" href="/MainMenu1/?mode=casual">
+          <span class="mode-tooltip"><strong>Casual Mode</strong>Explore the problem collection in any order. Problems are mixed together, so choose any available challenge that interests you—no fixed learning path.</span>
+          <span class="mode-icon" aria-hidden="true">🧩</span>
+          <span class="mode-name">2. CASUAL</span>
+          <span class="mode-short">Choose any available problem you like</span>
+        </a>
+      </div>
+      <p class="mode-hint">Hover over a mode to see how it works, then select it.</p>
+    </section>
   </main>
 
   <script>
+    const startBtn = document.getElementById("startBtn");
+    const modeSection = document.getElementById("modeSection");
+    startBtn.addEventListener("click", () => {
+      const isOpen = modeSection.classList.toggle("open");
+      startBtn.setAttribute("aria-expanded", String(isOpen));
+      modeSection.setAttribute("aria-hidden", String(!isOpen));
+      startBtn.textContent = isOpen ? "↑ CLOSE" : "▶ START";
+      if (isOpen) {
+        setTimeout(() => modeSection.scrollIntoView({ behavior: "smooth", block: "center" }), 80);
+      }
+    });
+
     const messages = [
       "Your next coding adventure starts here.",
       "Think logically. Code creatively.",
