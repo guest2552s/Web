@@ -3,13 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Main Menu</title>
+  <title>SPKGrader</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
   <style>
     :root {
-      color-scheme: dark;
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #0b0912;
-      color: #f4efff;
+      color-scheme: light;
+      --page: #e9e5dc;
+      --ink: #45443c;
+      --muted: #817d72;
+      --shadow: #b6ad9e;
+      --accent: #718365;
     }
     * { box-sizing: border-box; }
     body {
@@ -17,20 +22,129 @@
       margin: 0;
       display: grid;
       place-items: center;
+      padding: 24px;
+      overflow: hidden;
       background:
-        radial-gradient(ellipse at 50% 0%, rgba(126, 78, 190, .18), transparent 36rem),
-        #0b0912;
+        radial-gradient(ellipse at 50% 42%, #faf8f2 0%, #f1eee7 34%, transparent 70%),
+        var(--page);
+      color: var(--ink);
+    }
+    main {
+      width: min(100%, 1000px);
+      text-align: center;
+      transform: translateY(-3vh);
     }
     h1 {
       margin: 0;
-      color: #eee5ff;
-      font-size: clamp(2rem, 6vw, 3.5rem);
-      font-weight: 650;
-      letter-spacing: -.04em;
+      padding: 0 12px 22px;
+      color: #f8f5ed;
+      font-family: "Press Start 2P", monospace;
+      font-size: clamp(2rem, 8vw, 5.5rem);
+      line-height: 1.65;
+      letter-spacing: .025em;
+      overflow-wrap: anywhere;
+      text-shadow:
+        1px 1px 0 #d8d0c2,
+        2px 2px 0 #c9c0b1,
+        3px 3px 0 #b9b09f,
+        4px 4px 0 #a89f8e,
+        5px 5px 0 #968d7d,
+        6px 6px 0 #817969,
+        7px 7px 0 #6d6659,
+        8px 8px 0 #5a544a,
+        10px 13px 18px #514b4038;
+      user-select: none;
+    }
+    .tagline-wrap {
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 12px;
+    }
+    #tagline {
+      color: var(--muted);
+      font: 600 clamp(.78rem, 2.2vw, 1.15rem)/1.8 "Press Start 2P", monospace;
+      letter-spacing: .015em;
+      overflow-wrap: anywhere;
+    }
+    .cursor {
+      display: inline-block;
+      width: .65em;
+      height: 1.05em;
+      margin-left: 5px;
+      vertical-align: -0.13em;
+      background: var(--accent);
+      animation: blink 1s steps(2, start) infinite;
+    }
+    @keyframes blink { to { visibility: hidden; } }
+    @media (prefers-reduced-motion: reduce) {
+      .cursor { animation: none; }
     }
   </style>
 </head>
 <body>
-  <main><h1>Test Menu</h1></main>
+  <main aria-label="SPKGrader home">
+    <h1>SPKGrader</h1>
+    <div class="tagline-wrap">
+      <span id="tagline" aria-live="polite"></span><span class="cursor" aria-hidden="true"></span>
+    </div>
+  </main>
+
+  <script>
+    const messages = [
+      "Your next coding adventure starts here.",
+      "Think logically. Code creatively.",
+      "Every great programmer starts with one line.",
+      "Learn by solving. Grow by building.",
+      "Turn curiosity into code.",
+      "Small steps lead to big solutions.",
+      "Ready to level up your programming skills?"
+    ];
+
+    const tagline = document.getElementById("tagline");
+    const shuffledMessages = [...messages].sort(() => Math.random() - 0.5);
+    const typingDelay = 750;
+    const deletingDelay = 750;
+    const sentencePause = 1800;
+    const betweenPause = 500;
+    let messageIndex = 0;
+    let characterIndex = 0;
+    let deleting = false;
+
+    function animateText() {
+      const current = shuffledMessages[messageIndex];
+
+      if (!deleting) {
+        characterIndex++;
+        tagline.textContent = current.slice(0, characterIndex);
+
+        if (characterIndex >= current.length) {
+          deleting = true;
+          setTimeout(animateText, sentencePause);
+          return;
+        }
+        setTimeout(animateText, typingDelay);
+        return;
+      }
+
+      characterIndex--;
+      tagline.textContent = current.slice(0, characterIndex);
+
+      if (characterIndex <= 0) {
+        deleting = false;
+        messageIndex = (messageIndex + 1) % shuffledMessages.length;
+        setTimeout(animateText, betweenPause);
+        return;
+      }
+      setTimeout(animateText, deletingDelay);
+    }
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      tagline.textContent = messages[0];
+    } else {
+      setTimeout(animateText, 500);
+    }
+  </script>
 </body>
 </html>
