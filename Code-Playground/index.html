@@ -1,530 +1,259 @@
-
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="th">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>EP1 | Code Playground</title>
-
     <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.44.0/min/vs/loader.js"></script>
-
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --page: #101116; --panel: #151720; --panel-soft: #1b1e29;
+            --border: #282c39; --muted: #858da1; --text: #edf0f7;
+            --cyan: #16c8e8; --gold: #d99b25; --green: #49d69b;
         }
-
         body {
-            font-family: Arial, sans-serif;
-            background: #100b1c;
-            color: #eeeaf5;
-            min-height: 100vh;
+            min-height: 100vh; padding: 28px; background: var(--page);
+            color: var(--text); font-family: Arial, "Noto Sans Thai", sans-serif;
         }
-
-        /* NAVBAR */
-
-        .navbar {
-            height: 65px;
-            background: #1a1229;
-            border-bottom: 1px solid #302143;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 5%;
-        }
-
-        .logo {
-            color: #c4a1ff;
-            font-size: 21px;
-            font-weight: bold;
-        }
-
-        .back-btn {
-            background: #302143;
-            color: white;
-            border: 1px solid #493363;
-            padding: 9px 17px;
-            border-radius: 8px;
-            cursor: pointer;
-        }
-
-        .back-btn:hover {
-            background: #493363;
-        }
-
-        /* MAIN */
-
-        .container {
-            max-width: 1300px;
-            margin: 35px auto;
-            padding: 0 25px;
-        }
-
-        .page-header {
-            margin-bottom: 25px;
-        }
-
-        .tag {
-            display: inline-block;
-            background: #382453;
-            color: #cbaaff;
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-size: 12px;
-            margin-bottom: 12px;
-        }
-
-        .page-header h1 {
-            font-size: 30px;
-            margin-bottom: 8px;
-        }
-
-        .page-header p {
-            color: #a99eb9;
-            font-size: 14px;
-        }
-
-        /* LAYOUT */
-
+        button { font: inherit; }
         .workspace {
-            display: grid;
-            grid-template-columns: 0.85fr 1.5fr;
-            gap: 20px;
-            align-items: start;
+            width: min(1500px, 100%); min-height: calc(100vh - 56px);
+            margin: auto; display: grid; grid-template-columns: minmax(330px, 0.78fr) minmax(0, 1.22fr);
+            background: var(--panel); border: 1px solid var(--border);
+            box-shadow: 0 12px 40px #0005;
         }
-
-        .card {
-            background: #1a1427;
-            border: 1px solid #332541;
-            border-radius: 12px;
-            overflow: hidden;
-            min-width: 0;
+        .problem-panel { min-width: 0; padding: 24px; border-right: 1px solid var(--border); }
+        .episode-tag {
+            display: inline-flex; align-items: center; gap: 7px; padding: 7px 11px;
+            margin-bottom: 13px; border: 1px solid #5a431c; border-radius: 20px;
+            background: #302719; color: #efb744; font-size: 11px; font-weight: 700;
         }
-
-        .card-header {
-            padding: 16px 20px;
-            border-bottom: 1px solid #332541;
-            font-size: 15px;
-            font-weight: bold;
+        .episode-title { font-size: 23px; line-height: 1.45; margin-bottom: 18px; }
+        .section-line { height: 1px; background: var(--border); margin: 0 0 16px; }
+        .info-card {
+            margin: 12px 0; padding: 14px; border: 1px solid var(--border);
+            border-radius: 10px; background: var(--panel-soft);
         }
-
-        .card-content {
-            padding: 22px;
+        .info-heading {
+            display: flex; align-items: center; gap: 8px; margin-bottom: 9px;
+            color: #aeb8cb; font-size: 12px; font-weight: 700;
         }
-
-        /* PROBLEM */
-
-        .problem-label {
-            color: #b999f4;
-            font-size: 12px;
-            font-weight: bold;
-            margin-bottom: 12px;
+        .info-heading::before {
+            content: ""; width: 7px; height: 7px; flex: 0 0 7px;
+            border-radius: 50%; background: var(--cyan);
         }
-
-        .problem-title {
-            font-size: 21px;
-            margin-bottom: 15px;
+        .info-content { color: #d7dce7; font-size: 14px; line-height: 1.8; white-space: pre-wrap; }
+        .testcase {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+            margin-top: 10px;
         }
-
-        .problem-text {
-            color: #c2b8ce;
-            line-height: 1.8;
-            font-size: 14px;
+        .test-box { min-width: 0; padding: 11px; border-radius: 7px; background: #0d0f14; }
+        .test-box strong {
+            display: block; margin-bottom: 7px; color: #7e879b;
+            font-size: 10px; letter-spacing: .5px;
         }
-
-        .divider {
-            height: 1px;
-            background: #332541;
-            margin: 20px 0;
+        .test-box code { color: #e2e7f1; font: 13px Consolas, monospace; white-space: pre-wrap; }
+        .next-btn {
+            width: 100%; margin-top: 5px; padding: 12px; border: 1px solid #654b1b;
+            border-radius: 8px; background: #2d2618; color: #e9ae37;
+            cursor: pointer; font-weight: 700;
         }
-
-        .info-box {
-            background: #261b38;
-            border-left: 3px solid #a779ed;
-            padding: 13px;
-            border-radius: 5px;
-            color: #d8c9ed;
-            font-size: 13px;
-            line-height: 1.7;
+        .next-btn:disabled { opacity: .55; cursor: not-allowed; }
+        .next-note { min-height: 20px; margin-top: 8px; color: var(--muted); font-size: 11px; text-align: center; }
+        .work-panel { min-width: 0; display: flex; flex-direction: column; }
+        .editor-topbar {
+            height: 43px; padding: 0 14px; display: flex; align-items: center;
+            justify-content: space-between; gap: 12px; background: #171a23;
+            border-bottom: 1px solid var(--border);
         }
-
-        .example {
-            margin-top: 12px;
-            background: #110e19;
-            border: 1px solid #332541;
-            padding: 13px;
-            border-radius: 7px;
-            font-family: Consolas, monospace;
-            font-size: 13px;
-            line-height: 1.8;
-            white-space: pre-wrap;
+        .file-name { color: #a5aec2; font: 12px Consolas, monospace; }
+        .file-name::before { content: "●"; color: var(--cyan); margin-right: 8px; }
+        .actions { display: flex; gap: 8px; }
+        .action-btn {
+            padding: 8px 13px; border-radius: 6px; cursor: pointer;
+            font-family: "Press Start 2P", monospace; font-size: 9px;
+            line-height: 1.6; transition: filter .15s, transform .15s;
         }
-
-        /* EDITOR */
-
-        .editor-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+        .action-btn:hover:not(:disabled) { filter: brightness(1.2); transform: translateY(-1px); }
+        .action-btn:disabled { opacity: .5; cursor: wait; }
+        .run-btn { border: 1px solid #79502d; background: #38271d; color: #ff9c57; }
+        .submit-btn { border: 1px solid #126176; background: #12303a; color: #20d2ed; }
+        #edit { width: 100%; height: min(56vh, 570px); min-height: 320px; background: #1e1e1e; }
+        .terminal { flex: 1; min-height: 185px; background: #0c0e13; border-top: 4px solid #292e3b; }
+        .terminal-bar {
+            height: 35px; display: flex; align-items: center; justify-content: space-between;
+            padding: 0 13px; border-bottom: 1px solid #252936; color: #929bb0;
+            font: 10px "Press Start 2P", monospace;
         }
-
-        .language {
-            color: #bda1e8;
-            font-size: 12px;
-            background: #302143;
-            padding: 6px 11px;
-            border-radius: 6px;
-        }
-
-        #edit {
-            width: 100%;
-            height: 450px;
-            min-height: 300px;
-            display: block;
-            background: #1e1e1e;
-        }
-
-        .editor-footer {
-            padding: 13px 18px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-top: 1px solid #332541;
-        }
-
-        .editor-footer span {
-            color: #9388a2;
-            font-size: 12px;
-        }
-
-        .run-btn {
-            background: #854bd1;
-            color: white;
-            border: none;
-            padding: 11px 25px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: bold;
-            transition: 0.2s;
-        }
-
-        .run-btn:hover {
-            background: #a16bea;
-        }
-
-        .run-btn:disabled {
-            opacity: 0.6;
-            cursor: wait;
-        }
-
-        /* OUTPUT */
-
-        .output-card {
-            margin-top: 20px;
-        }
-
-        .output-header {
-            display: flex;
-            align-items: center;
-            gap: 9px;
-        }
-
-        .dot {
-            width: 8px;
-            height: 8px;
-            background: #a779ed;
-            border-radius: 50%;
-        }
-
+        .terminal-dots { display: flex; gap: 6px; }
+        .terminal-dots i { width: 7px; height: 7px; display: block; border-radius: 50%; background: #ed6868; }
+        .terminal-dots i:nth-child(2) { background: #e8b94e; }
+        .terminal-dots i:nth-child(3) { background: #55c985; }
+        .clear-btn { border: 0; background: transparent; color: #788196; cursor: pointer; font: 10px Consolas, monospace; }
         #out {
-            background: #100d18;
-            min-height: 100px;
-            padding: 18px;
-            color: #b9c5d3;
-            font-family: Consolas, monospace;
-            font-size: 13px;
-            white-space: pre-wrap;
-            overflow-wrap: anywhere;
-            line-height: 1.7;
+            min-height: 145px; padding: 18px; color: #aab3c5;
+            font: 13px/1.8 Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere;
         }
-
-        .success {
-            color: #75dba4 !important;
+        .success { color: var(--green) !important; }
+        .error { color: #ff8585 !important; }
+        @media (max-width: 850px) {
+            body { padding: 12px; }
+            .workspace { min-height: calc(100vh - 24px); grid-template-columns: 1fr; }
+            .problem-panel { border-right: 0; border-bottom: 1px solid var(--border); }
+            #edit { height: 430px; }
+            .terminal { min-height: 180px; }
         }
-
-        .error {
-            color: #ff8585 !important;
-        }
-
-        /* RESPONSIVE */
-
-        @media (max-width: 800px) {
-            .workspace {
-                grid-template-columns: 1fr;
-            }
-
-            #edit {
-                height: 400px;
-            }
-        }
-
         @media (max-width: 480px) {
-            .navbar {
-                padding: 0 15px;
-            }
-
-            .container {
-                padding: 0 14px;
-            }
-
-            .page-header h1 {
-                font-size: 25px;
-            }
-
-            #edit {
-                height: 350px;
-            }
+            .problem-panel { padding: 17px; }
+            .episode-title { font-size: 20px; }
+            .editor-topbar { padding: 0 9px; }
+            .action-btn { padding: 8px 9px; font-size: 8px; }
+            #edit { height: 360px; min-height: 280px; }
         }
     </style>
 </head>
-
 <body>
+    <main class="workspace">
+        <section class="problem-panel">
+            <div class="episode-tag">📚 EPISODE 1</div>
+            <h1 class="episode-title">ชื่อ Episode</h1>
+            <div class="section-line"></div>
 
-    <!-- NAVBAR -->
+            <article class="info-card">
+                <h2 class="info-heading">เนื้อเรื่อง</h2>
+                <p class="info-content">คุณได้รับภารกิจแรกในการฝึกเขียนโปรแกรม จงใช้ความรู้ C++ เพื่อผ่านด่านนี้ให้สำเร็จ!</p>
+            </article>
 
-    <nav class="navbar">
+            <article class="info-card">
+                <h2 class="info-heading">โจทย์</h2>
+                <p class="info-content">รับจำนวนเต็มสองจำนวน A และ B แล้วแสดงผลบวกของจำนวนทั้งสอง</p>
+            </article>
 
-        <div class="logo">Code Playground</div>
-
-        <button class="back-btn"
-            onclick="window.location.href='../index.html'">
-            ← Back
-        </button>
-
-    </nav>
-
-    <!-- MAIN -->
-
-    <main class="container">
-
-        <div class="page-header">
-            <span class="tag">BEGINNER · EPISODE 01</span>
-
-            <h1>EP1 — Sum of Two Numbers</h1>
-
-            <p>Learn the basics of C++ programming.</p>
-        </div>
-
-        <div class="workspace">
-
-            <!-- PROBLEM -->
-
-            <section class="card">
-
-                <div class="card-header">
-                    Problem Description
+            <article class="info-card">
+                <h2 class="info-heading">ตัวอย่าง (Test Case)</h2>
+                <div class="testcase">
+                    <div class="test-box"><strong>INPUT</strong><code>3 5</code></div>
+                    <div class="test-box"><strong>OUTPUT</strong><code>8</code></div>
                 </div>
+            </article>
 
-                <div class="card-content">
-
-                    <div class="problem-label">TASK 01</div>
-
-                    <h2 class="problem-title">
-                        Sum of Two Numbers
-                    </h2>
-
-                    <p class="problem-text">
-                        รับจำนวนเต็มสองจำนวน A และ B
-                        แล้วจงหาผลบวกของ A และ B
-                    </p>
-
-                    <div class="divider"></div>
-
-                    <div class="problem-label">INPUT</div>
-
-                    <p class="problem-text">
-                        จำนวนเต็มสองจำนวน A และ B
-                        โดยคั่นด้วยช่องว่าง
-                    </p>
-
-                    <div class="divider"></div>
-
-                    <div class="problem-label">OUTPUT</div>
-
-                    <p class="problem-text">
-                        แสดงผลบวกของ A และ B
-                    </p>
-
-                    <div class="divider"></div>
-
-                    <div class="problem-label">EXAMPLE</div>
-
-                    <div class="example">Input:
-3 5
-
-Output:
-8</div>
-
-                </div>
-            </section>
-
-            <!-- EDITOR -->
-
-            <section class="card">
-
-                <div class="card-header editor-header">
-
-                    <span>Code Editor</span>
-
-                    <span class="language">C++17</span>
-
-                </div>
-
-                <div id="edit"></div>
-
-                <div class="editor-footer">
-
-                    <span id="editorStatus">
-                        ● Loading editor...
-                    </span>
-
-                    <button class="run-btn"
-                        id="runBtn"
-                        onclick="submitCode()"
-                        disabled>
-                        ▶ Run Code
-                    </button>
-
-                </div>
-
-            </section>
-
-        </div>
-
-        <!-- OUTPUT -->
-
-        <section class="card output-card">
-
-            <div class="card-header output-header">
-
-                <span class="dot"></span>
-
-                Output Console
-
-            </div>
-
-            <div id="out">Your output will appear here...</div>
-
+            <button class="next-btn" id="nextBtn" disabled>➜ ด่านถัดไป</button>
+            <p class="next-note" id="nextNote">ต้อง Submit ผ่านทุก Test Case ก่อนจึงจะไปด่านถัดไปได้</p>
         </section>
 
+        <section class="work-panel">
+            <header class="editor-topbar">
+                <span class="file-name">solution.cpp</span>
+                <div class="actions">
+                    <button class="action-btn run-btn" id="runBtn" onclick="runCode()" disabled>▶ Run</button>
+                    <button class="action-btn submit-btn" id="submitBtn" onclick="submitCode()" disabled>✓ Submit</button>
+                </div>
+            </header>
+            <div id="edit"></div>
+            <section class="terminal">
+                <div class="terminal-bar">
+                    <span class="terminal-dots"><i></i><i></i><i></i></span>
+                    <span>TERMINAL</span>
+                    <button class="clear-btn" onclick="clearOutput()">clear</button>
+                </div>
+                <pre id="out">Code Quest v1.0 — พิมพ์โค้ดแล้วกด Run เพื่อเริ่มต้น</pre>
+            </section>
+        </section>
     </main>
 
-    <!-- JAVASCRIPT -->
-
     <script>
-
-        /* MONACO EDITOR */
-
         let editor = null;
         let editorReady = false;
+        let isBusy = false;
 
         require.config({
-            paths: {
-                vs: 'https://cdn.jsdelivr.net/npm/monaco-editor@0.44.0/min/vs'
-            }
+            paths: { vs: 'https://cdn.jsdelivr.net/npm/monaco-editor@0.44.0/min/vs' }
         });
 
         require(['vs/editor/editor.main'], function () {
-
-            editor = monaco.editor.create(
-                document.getElementById('edit'),
-                {
-                    value:
-`#include <bits/stdc++.h>
-using namespace std;
-
-int main() {
-
-    return 0;
-}`,
-                    language: 'cpp',
-                    theme: 'vs-dark',
-                    automaticLayout: true,
-                    fontSize: 15,
-                    minimap: {
-                        enabled: false
-                    },
-                    scrollBeyondLastLine: false,
-                    roundedSelection: true
-                }
-            );
-
+            editor = monaco.editor.create(document.getElementById('edit'), {
+                value: '#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    \n    return 0;\n}',
+                language: 'cpp',
+                theme: 'vs-dark',
+                automaticLayout: true,
+                fontSize: 15,
+                minimap: { enabled: false },
+                scrollBeyondLastLine: false,
+                roundedSelection: true
+            });
             editorReady = true;
-
-            document.getElementById('editorStatus').textContent =
-                '● Editor Ready';
-
             document.getElementById('runBtn').disabled = false;
-
-            editor.layout();
-
-        }, function (err) {
-
-            document.getElementById('editorStatus').textContent =
-                'Editor failed to load';
-
+            document.getElementById('submitBtn').disabled = false;
+        }, function () {
             document.getElementById('out').textContent =
                 'Could not load Monaco Editor. Check your internet connection and refresh the page.';
-
+            document.getElementById('out').className = 'error';
         });
 
+        async function judgeCode(isSubmit) {
+            if (!editorReady || !editor || isBusy) return;
+            const runBtn = document.getElementById('runBtn');
+            const submitBtn = document.getElementById('submitBtn');
+            const out = document.getElementById('out');
 
-        async function submitCode() {
-            if (!editorReady || !editor) return;
-
-            const btn = document.getElementById("runBtn");
-            const out = document.getElementById("out");
-
-            btn.disabled = true;
-            btn.textContent = "Judging...";
-            out.className = "";
-            out.textContent = "Starting test cases...";
+            isBusy = true;
+            runBtn.disabled = true;
+            submitBtn.disabled = true;
+            runBtn.textContent = 'WAIT...';
+            out.className = '';
+            out.textContent = 'Running test cases...';
 
             try {
-                const response = await fetch("/api/run", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
+                const response = await fetch('/api/run', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ source_code: editor.getValue() })
                 });
-
                 const result = await response.json();
-                if (!response.ok) {
-                    throw new Error(result.error || "Could not run the tests.");
+                if (!response.ok) throw new Error(result.error || 'Could not run the tests.');
+
+                const lines = result.results.map(function (test, index) {
+                    return 'Test Case ' + (index + 1) + ': ' + test.status;
+                });
+                out.textContent = lines.join('\n') + '\n\nResult: ' + result.passed + '/' + result.total + ' passed';
+                const allPassed = result.total > 0 && result.passed === result.total;
+                out.className = allPassed ? 'success' : 'error';
+
+                if (isSubmit && allPassed) {
+                    document.getElementById('nextBtn').disabled = false;
+                    document.getElementById('nextNote').textContent = 'ผ่านทุก Test Case แล้ว! ไปด่านถัดไปได้';
+                    document.getElementById('nextNote').style.color = '#49d69b';
+                } else if (isSubmit) {
+                    document.getElementById('nextBtn').disabled = true;
+                    document.getElementById('nextNote').textContent = 'ยังไม่ผ่านทุก Test Case ลองแก้โค้ดแล้ว Submit อีกครั้ง';
                 }
-
-                const lines = result.results.map(
-                    (test, index) => `Test Case ${index + 1}: ${test.status}`
-                );
-
-                out.textContent =
-                    lines.join("\n") +
-                    `\n\nResult: ${result.passed}/${result.total} passed`;
-
-                out.className = result.passed === result.total ? "success" : "error";
             } catch (error) {
                 out.textContent = error.message;
-                out.className = "error";
+                out.className = 'error';
             } finally {
-                btn.disabled = false;
-                btn.textContent = "▶ Run Code";
+                isBusy = false;
+                runBtn.disabled = false;
+                submitBtn.disabled = false;
+                runBtn.textContent = '▶ Run';
             }
         }
 
+        function runCode() { judgeCode(false); }
+        function submitCode() { judgeCode(true); }
+        function clearOutput() {
+            const out = document.getElementById('out');
+            out.textContent = '';
+            out.className = '';
+        }
+        document.getElementById('nextBtn').addEventListener('click', function () {
+            if (!this.disabled) {
+                document.getElementById('nextNote').textContent = 'ด่านถัดไปยังไม่ได้ตั้งค่า';
+            }
+        });
     </script>
-
 </body>
 </html>
