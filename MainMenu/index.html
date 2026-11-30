@@ -54,6 +54,31 @@
         10px 13px 22px #00000099;
       user-select: none;
     }
+    .start-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 34px;
+      padding: 16px 30px;
+      border: 2px solid #a78bfa;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #392b58, #241b3a);
+      color: #f4efff;
+      box-shadow: 0 5px 0 #493778, 0 10px 24px #00000066;
+      font: 12px "Press Start 2P", monospace;
+      text-decoration: none;
+      transition: transform .15s, filter .15s, box-shadow .15s;
+    }
+    .start-btn:hover {
+      filter: brightness(1.2);
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 #493778, 0 13px 26px #00000077;
+    }
+    .start-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #493778, 0 5px 12px #00000066;
+    }
+    .start-btn:focus-visible { outline: 3px solid #d6b779; outline-offset: 5px; }
     .tagline-wrap {
       min-height: 58px;
       display: flex;
@@ -89,6 +114,7 @@
     <div class="tagline-wrap">
       <span id="tagline" aria-live="polite"></span><span class="cursor" aria-hidden="true"></span>
     </div>
+    <a class="start-btn" href="/MainMenu1/">▶ START</a>
   </main>
 
   <script>
