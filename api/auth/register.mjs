@@ -1,8 +1,9 @@
-import { getUsersCollection, hashPassword, createSession, sessionCookie, publicUser, json, checkSameOrigin, validPassword } from "../../lib/auth.js";
+import { getUsersCollection, hashPassword, createSession, sessionCookie, publicUser, json, checkSameOrigin, validPassword, assertAuthConfigured } from "../../lib/auth.js";
 
 export async function POST(request) {
   if (!checkSameOrigin(request)) return json({ error: "Request origin is not allowed." }, 403);
   try {
+    assertAuthConfigured();
     const body = await request.json();
     const username = typeof body.username === "string" ? body.username.trim() : "";
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
