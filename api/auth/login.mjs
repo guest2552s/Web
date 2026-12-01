@@ -5,14 +5,14 @@ export async function POST(request) {
   try {
     assertAuthConfigured();
     const body = await request.json();
-    const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    const username = typeof body.username === "string" ? body.username.trim() : "";
     const password = typeof body.password === "string" ? body.password : "";
-    if (!email || !password || password.length > 128) return json({ error: "Enter your email and password." }, 400);
+    if (!username || !password || password.length > 128) return json({ error: "Enter your username and password." }, 400);
 
     const users = await getUsersCollection();
-    const user = await users.findOne({ email });
+    const user = await users.findOne({ username }, { collation: { locale: "en", strength: 2 } });
     if (!user || !(await verifyPassword(password, user.passwordSalt, user.passwordHash))) {
-      return json({ error: "Email or password is incorrect." }, 401);
+      return json({ error: "Username or password is incorrect." }, 401);
     }
     const now = new Date();
     await users.updateOne({ _id: user._id }, { $set: { lastLoginAt: now, updatedAt: now } });
