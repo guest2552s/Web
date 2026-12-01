@@ -200,6 +200,68 @@
         let editor = null;
         let editorReady = false;
         let isBusy = false;
+        let isLoggedIn = false;
+        let draftSaveTimer = null;
+
+        async function loadAccountDraft() {
+            try {
+                const response = await fetch('/api/user/data', { credentials: 'same-origin' });
+                if (!response.ok) return;
+                const data = await response.json();
+                isLoggedIn = true;
+                if (data.savedCode && editor && editor.getValue().trim() === '#include <bits/stdc++.h>\\nusing namespace std;\\n\\nint main() {\\n    \\n    return 0;\\n}') {
+                    editor.setValue(data.savedCode);
+                    document.getElementById('out').textContent = 'Your saved code draft has been restored.';
+                }
+                editor.onDidChangeModelContent(function () {
+                    if (!isLoggedIn) return;
+                    clearTimeout(draftSaveTimer);
+                    draftSaveTimer = setTimeout(async function () {
+                        try {
+                            await fetch('/api/user/data', {
+                                method: 'PUT',
+                                credentials: 'same-origin',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ savedCode: editor.getValue() })
+                            });
+                        } catch (error) {
+                            console.error('Could not save code draft:', error);
+                        }
+                    }, 900);
+                });
+            } catch (error) {
+                console.error('Could not load account draft:', error);
+            }
+        }
+
+        async function saveCompletedProblem() {
+            try {
+                const currentResponse = await fetch('/api/user/data', { credentials: 'same-origin' });
+                if (currentResponse.status === 401) return false;
+                if (!currentResponse.ok) throw new Error('Could not load account progress.');
+                const current = await currentResponse.json();
+                const progress = current.user.progress || {};
+                const completedProblems = [...new Set([...(progress.completedProblems || []), 'episode-1-sum-two-integers'])];
+                const saveResponse = await fetch('/api/user/data', {
+                    method: 'PUT',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        progress: {
+                            completedLessons: progress.completedLessons || [],
+                            completedProblems,
+                            xp: progress.xp || 0,
+                            lastLesson: progress.lastLesson || ''
+                        }
+                    })
+                });
+                if (!saveResponse.ok) throw new Error('Could not save progress.');
+                return true;
+            } catch (error) {
+                console.error('Progress save failed:', error);
+                return false;
+            }
+        }
 
         require.config({
             paths: { vs: 'https://cdn.jsdelivr.net/npm/monaco-editor@0.44.0/min/vs' }
@@ -242,6 +304,7 @@
             editorReady = true;
             document.getElementById('runBtn').disabled = false;
             document.getElementById('submitBtn').disabled = false;
+            loadAccountDraft();
         }, function () {
             document.getElementById('out').textContent =
                 'Could not load Monaco Editor. Check your internet connection and refresh the page.';
@@ -300,8 +363,12 @@
 
                     if (allPassed) {
                         document.getElementById('nextBtn').disabled = false;
-                        document.getElementById('nextNote').textContent = 'ผ่านทุก Test Case แล้ว! ไปด่านถัดไปได้';
+                        document.getElementById('nextNote').textContent = 'ผ่านทุก Test Case แล้ว! กำลังบันทึกความคืบหน้า...';
                         document.getElementById('nextNote').style.color = '#91b68a';
+                        const saved = await saveCompletedProblem();
+                        document.getElementById('nextNote').textContent = saved
+                            ? 'ผ่านทุก Test Case แล้ว! บันทึกความคืบหน้าในบัญชีเรียบร้อย'
+                            : 'ผ่านทุก Test Case แล้ว! เข้าสู่ระบบเพื่อบันทึกความคืบหน้าข้ามอุปกรณ์';
                     } else {
                         document.getElementById('nextBtn').disabled = true;
                         document.getElementById('nextNote').textContent = 'ยังไม่ผ่านทุก Test Case ลองแก้โค้ดแล้ว Submit อีกครั้ง';
