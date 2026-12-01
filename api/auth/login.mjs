@@ -15,7 +15,7 @@ export async function POST(request) {
       return json({ error: "Username or password is incorrect." }, 401);
     }
     const now = new Date();
-    await users.updateOne({ _id: user._id }, { $set: { lastLoginAt: now, updatedAt: now } });
+    await users.updateOne({ _id: user._id }, { $set: { lastLoginAt: now, updatedAt: now }, $unset: { email: "" } });
     user.lastLoginAt = now;
     return json({ user: publicUser(user) }, 200, { "Set-Cookie": sessionCookie(createSession(user._id.toString())) });
   } catch (error) {
