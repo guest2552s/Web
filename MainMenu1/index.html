@@ -11,15 +11,38 @@
     :root { color-scheme:dark; --bg:#0b0912; --panel:#171326; --panel2:#211b32; --line:#39314d; --text:#f4efff; --muted:#b9add1; --purple:#a78bfa; --gold:#d6b779; --green:#91b68a; }
     * { box-sizing:border-box; }
     body { min-height:100vh; margin:0; padding:26px; color:var(--text); font-family:Arial,"Noto Sans Thai",sans-serif; background:radial-gradient(ellipse at 50% 0%,#292044 0%,#171226 38%,transparent 75%),var(--bg); }
-    .shell { width:min(1050px,100%); margin:0 auto; }
-    .top { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:48px; }
+    .shell { width:min(1100px,100%); margin:0 auto; }
+    .top { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:44px; }
     .brand { color:var(--text); font:clamp(12px,2vw,17px) "Press Start 2P",monospace; text-decoration:none; text-shadow:3px 3px #493778; }
     .back { color:var(--muted); text-decoration:none; font-size:13px; border:1px solid var(--line); border-radius:7px; padding:10px 13px; background:var(--panel); }
     .back:hover { color:white; border-color:var(--purple); }
     .eyebrow { color:var(--gold); font:10px/1.8 "Press Start 2P",monospace; }
     h1 { margin:17px 0 12px; font:clamp(19px,4vw,31px)/1.6 "Press Start 2P",monospace; text-shadow:4px 4px #493778; }
     .intro { margin:0; color:var(--muted); font-size:15px; line-height:1.8; }
-    .section-title { margin:42px 0 18px; color:#d7c9ef; font:11px/1.8 "Press Start 2P",monospace; }
+    .section-title { margin:38px 0 18px; color:#d7c9ef; font:11px/1.8 "Press Start 2P",monospace; }
+    .search-wrap { position:relative; margin:25px 0 30px; }
+    .search-icon { position:absolute; left:16px; top:50%; transform:translateY(-50%); color:#a99abf; font-size:18px; pointer-events:none; }
+    #lessonSearch { width:100%; padding:15px 16px 15px 46px; border:1px solid #51416f; border-radius:9px; outline:none; background:#151120; color:var(--text); font:14px Arial,"Noto Sans Thai",sans-serif; box-shadow:0 8px 24px #00000022; }
+    #lessonSearch::placeholder { color:#887e9a; }
+    #lessonSearch:focus { border-color:var(--purple); box-shadow:0 0 0 3px #a78bfa20; }
+    .search-meta { display:flex; justify-content:space-between; gap:12px; margin-top:9px; color:#9287a4; font-size:12px; }
+    .level { margin-top:30px; }
+    .level-heading { display:flex; align-items:center; gap:13px; margin-bottom:14px; }
+    .level-number { display:grid; place-items:center; width:37px; height:37px; flex:0 0 37px; border:1px solid #75628f; border-radius:9px; background:#302641; color:#e7d9ff; font:10px "Press Start 2P",monospace; }
+    .level-heading h2 { margin:0; color:#f0e9ff; font:clamp(12px,2vw,15px)/1.7 "Press Start 2P",monospace; }
+    .level-heading p { margin:4px 0 0; color:#9f93b4; font-size:12px; }
+    .lesson-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+    .lesson-card { min-width:0; padding:18px; border:1px solid var(--line); border-radius:10px; background:linear-gradient(145deg,#211b32,#151120); box-shadow:0 10px 25px #00000026; transition:transform .18s,border-color .18s,box-shadow .18s; }
+    .lesson-card:hover { transform:translateY(-3px); border-color:#655282; box-shadow:0 14px 30px #00000040; }
+    .lesson-top { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:13px; }
+    .lesson-number { color:var(--gold); font:9px/1.7 "Press Start 2P",monospace; }
+    .lesson-status { padding:5px 7px; border:1px solid #4b405d; border-radius:5px; color:#a99dbb; font-size:10px; white-space:nowrap; }
+    .lesson-card h3 { margin:0 0 12px; font-size:18px; color:#f4efff; }
+    .teach-label { margin:0 0 8px; color:#a995c6; font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; }
+    .lesson-card ul { display:grid; gap:7px; margin:0; padding-left:19px; color:#c4bad4; font-size:13px; line-height:1.55; }
+    .lesson-card li::marker { color:#a78bfa; }
+    .empty { display:none; padding:25px; border:1px dashed #51416f; border-radius:9px; color:var(--muted); text-align:center; line-height:1.7; }
+    .level[hidden], .lesson-card[hidden] { display:none !important; }
     .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(245px,1fr)); gap:17px; }
     .card { display:flex; flex-direction:column; min-height:205px; padding:20px; border:1px solid var(--line); border-radius:11px; background:linear-gradient(145deg,#211b32,#151120); box-shadow:0 12px 30px #00000030; }
     .tag { color:var(--gold); font:9px/1.8 "Press Start 2P",monospace; }
@@ -27,19 +50,9 @@
     .card p { margin:0 0 20px; color:var(--muted); font-size:14px; line-height:1.7; }
     .action { display:inline-flex; align-items:center; justify-content:center; align-self:flex-start; margin-top:auto; padding:11px 14px; border:1px solid #7a659b; border-radius:6px; background:#302641; color:#f4efff; text-decoration:none; font:9px/1.8 "Press Start 2P",monospace; }
     .action:hover { background:#46365e; border-color:var(--purple); }
-    .locked { opacity:.55; }
-    .locked .action { color:#9489a6; background:#211b32; border-color:var(--line); cursor:not-allowed; }
-    .path { position:relative; display:grid; gap:14px; }
-    .path-step { display:grid; grid-template-columns:42px 1fr; gap:15px; align-items:start; }
-    .step-number { display:grid; place-items:center; width:38px; height:38px; border:1px solid #75628f; border-radius:9px; background:#302641; color:#e7d9ff; font:11px "Press Start 2P",monospace; }
-    .step-card { padding:18px; border:1px solid var(--line); border-radius:10px; background:linear-gradient(145deg,#211b32,#151120); }
-    .step-card h2 { margin:0 0 8px; font-size:17px; }
-    .step-card p { margin:0 0 14px; color:var(--muted); font-size:14px; line-height:1.7; }
-    .step-card .action { margin-top:0; }
-    .future { opacity:.58; }
-    .notice { margin-top:20px; padding:13px 15px; border:1px solid #51416f; border-radius:8px; background:#211b32aa; color:var(--muted); font-size:13px; line-height:1.7; }
+    .notice { margin-top:24px; padding:13px 15px; border:1px solid #51416f; border-radius:8px; background:#211b32aa; color:var(--muted); font-size:13px; line-height:1.7; }
     footer { margin-top:44px; color:#81778f; font-size:12px; text-align:center; }
-    @media(max-width:560px) { body{padding:18px;} .top{margin-bottom:34px;} }
+    @media(max-width:680px) { body{padding:18px;} .top{margin-bottom:34px;} .lesson-grid{grid-template-columns:1fr;} .search-meta{font-size:11px;} }
   </style>
 </head>
 <body>
@@ -53,45 +66,106 @@
       <h1 id="pageTitle">CHOOSE YOUR MODE</h1>
       <p class="intro" id="pageIntro">Choose how you want to practise and improve your C++ skills.</p>
     </section>
+
     <section id="storyView" hidden>
       <h2 class="section-title">STORY · LEARNING PATH</h2>
-      <div class="path">
-        <article class="path-step">
-          <div class="step-number">01</div>
-          <div class="step-card">
-            <div class="tag">CHAPTER 1 · AVAILABLE NOW</div>
-            <h2>First Steps — Input &amp; Output</h2>
-            <p>Start with the foundations of C++: read values with <code>cin</code>, display answers with <code>cout</code>, and solve your first programming challenge.</p>
-            <a class="action" href="/Code-Playground/">▶ START CHAPTER</a>
+      <label class="search-wrap" for="lessonSearch">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input id="lessonSearch" type="search" placeholder="Search lessons or topics... (e.g. vector, loop, cin)" autocomplete="off">
+      </label>
+      <div class="search-meta"><span id="searchCount">16 lessons</span><span>Search by lesson name or topic</span></div>
+      <div id="lessonLevels">
+        <section class="level" data-level="1">
+          <div class="level-heading"><span class="level-number">01</span><div><h2>LEVEL 1 · BASIC</h2><p>Learn the foundations of C++ programming.</p></div></div>
+          <div class="lesson-grid">
+            <article class="lesson-card" data-search="1 intro introduction c++ compiler source code structure comment comments">
+              <div class="lesson-top"><span class="lesson-number">LESSON 01</span><span class="lesson-status">Curriculum</span></div>
+              <h3>Intro</h3><p class="teach-label">What you will learn</p><ul><li>ทำความรู้จัก C++, Compiler และ Source code</li><li>โครงสร้างของภาษา C++</li><li>Comment in C++</li></ul>
+            </article>
+            <article class="lesson-card" data-search="2 data type datatype int long long float double">
+              <div class="lesson-top"><span class="lesson-number">LESSON 02</span><span class="lesson-status">Curriculum</span></div>
+              <h3>Data Type</h3><p class="teach-label">What you will learn</p><ul><li>int</li><li>long long</li><li>float, double และชนิดข้อมูลอื่น ๆ</li></ul>
+            </article>
+            <article class="lesson-card" data-search="3 variables variable declaration initiation initialization global">
+              <div class="lesson-top"><span class="lesson-number">LESSON 03</span><span class="lesson-status">Curriculum</span></div>
+              <h3>Variables</h3><p class="teach-label">What you will learn</p><ul><li>Variable declarations</li><li>Variable initiation</li><li>Global variable</li></ul>
+            </article>
+            <article class="lesson-card" data-search="4 input output cin cout">
+              <div class="lesson-top"><span class="lesson-number">LESSON 04</span><span class="lesson-status">Curriculum</span></div>
+              <h3>Input / Output</h3><p class="teach-label">What you will learn</p><ul><li>รับข้อมูลด้วย <code>cin</code></li><li>แสดงผลด้วย <code>cout</code></li></ul></article>
+            <article class="lesson-card" data-search="5 constant variables const">
+              <div class="lesson-top"><span class="lesson-number">LESSON 05</span><span class="lesson-status">Curriculum</span></div>
+              <h3>Constant Variables</h3><p class="teach-label">What you will learn</p><ul><li><code>const</code> with data types</li></ul></article>
+            <article class="lesson-card" data-search="6 operators arithmetic compare comparison logical and or xor">
+              <div class="lesson-top"><span class="lesson-number">LESSON 06</span><span class="lesson-status">Curriculum</span></div>
+              <h3>Operators</h3><p class="teach-label">What you will learn</p><ul><li>Arithmetic operators</li><li>Compare operators (<code>==</code>, <code>!=</code>, etc.)</li><li>Logical operators (AND, OR, XOR, etc.)</li></ul></article>
           </div>
-        </article>
-        <article class="path-step future">
-          <div class="step-number">02</div>
-          <div class="step-card">
-            <div class="tag">UPCOMING</div>
-            <h2>Decisions &amp; Conditions</h2>
-            <p>Build on the basics and learn how programs make decisions.</p>
+        </section>
+
+        <section class="level" data-level="2">
+          <div class="level-heading"><span class="level-number">02</span><div><h2>LEVEL 2 · CONDITION</h2><p>Control the flow and repetition of your program.</p></div></div>
+          <div class="lesson-grid">
+            <article class="lesson-card" data-search="7 condition if else nested multiple switch case">
+              <div class="lesson-top"><span class="lesson-number">LESSON 07</span><span class="lesson-status">Curriculum</span></div>
+              <h3>Condition</h3><p class="teach-label">What you will learn</p><ul><li><code>if</code>, <code>else if</code>, <code>else</code></li><li>Nested Condition</li><li>Multiple Condition</li><li>Switch Case</li></ul></article>
+            <article class="lesson-card" data-search="8 loops for while do while nested break continue pattern non-pattern">
+              <div class="lesson-top"><span class="lesson-number">LESSON 08</span><span class="lesson-status">Curriculum</span></div>
+              <h3>Loops</h3><p class="teach-label">What you will learn</p><ul><li>For loop, While loop, Do While loop</li><li>Nested Loop</li><li>Break and continue</li><li>Pattern and Non-pattern Loop problems</li></ul></article>
           </div>
-        </article>
-        <article class="path-step future">
-          <div class="step-number">03</div>
-          <div class="step-card">
-            <div class="tag">UPCOMING</div>
-            <h2>Loops &amp; Repetition</h2>
-            <p>Learn to repeat instructions and solve more involved tasks.</p>
+        </section>
+
+        <section class="level" data-level="3">
+          <div class="level-heading"><span class="level-number">03</span><div><h2>LEVEL 3 · MULTIPLE DATA</h2><p>Store and process collections of data.</p></div></div>
+          <div class="lesson-grid">
+            <article class="lesson-card" data-search="9 array arrays traversal input output operation 2d grid">
+              <div class="lesson-top"><span class="lesson-number">LESSON 09</span><span class="lesson-status">Curriculum</span></div>
+              <h3>Array</h3><p class="teach-label">What you will learn</p><ul><li>Intro to array</li><li>Input / Output and array traversal</li><li>Array operation</li><li>2D array and Grid</li></ul></article>
+            <article class="lesson-card" data-search="10 vector vectors operation">
+              <div class="lesson-top"><span class="lesson-number">LESSON 10</span><span class="lesson-status">Curriculum</span></div>
+              <h3>Vector</h3><p class="teach-label">What you will learn</p><ul><li>Intro to vector</li><li>Vector operation</li></ul></article>
+            <article class="lesson-card" data-search="11 string strings processing">
+              <div class="lesson-top"><span class="lesson-number">LESSON 11</span><span class="lesson-status">Curriculum</span></div>
+              <h3>String</h3><p class="teach-label">What you will learn</p><ul><li>Intro to string</li><li>String processing</li></ul></article>
           </div>
-        </article>
-        <article class="path-step future">
-          <div class="step-number">04</div>
-          <div class="step-card">
-            <div class="tag">UPCOMING</div>
-            <h2>Advanced Problem Solving</h2>
-            <p>The path will continue toward challenging algorithms and advanced problems.</p>
+        </section>
+
+        <section class="level" data-level="4">
+          <div class="level-heading"><span class="level-number">04</span><div><h2>LEVEL 4 · FUNCTION</h2><p>Organize code into reusable parts.</p></div></div>
+          <div class="lesson-grid">
+            <article class="lesson-card" data-search="12 intro function structure declaration definition calling return pass by value reference">
+              <div class="lesson-top"><span class="lesson-number">LESSON 12</span><span class="lesson-status">Curriculum</span></div>
+              <h3>Intro to Function</h3><p class="teach-label">What you will learn</p><ul><li>Function structure</li><li>Declaration and definition</li><li>Calling function and Return</li><li>Pass by Value and Reference</li></ul></article>
+            <article class="lesson-card" data-search="13 void function">
+              <div class="lesson-top"><span class="lesson-number">LESSON 13</span><span class="lesson-status">Curriculum</span></div>
+              <h3>Void Function</h3><p class="teach-label">What you will learn</p><ul><li>Void function</li></ul></article>
+            <article class="lesson-card" data-search="14 recursive recursion function">
+              <div class="lesson-top"><span class="lesson-number">LESSON 14</span><span class="lesson-status">Curriculum</span></div>
+              <h3>Recursive Function</h3><p class="teach-label">What you will learn</p><ul><li>Recursive Function</li></ul></article>
           </div>
-        </article>
+        </section>
+
+        <section class="level" data-level="6">
+          <div class="level-heading"><span class="level-number">06</span><div><h2>LEVEL 6 · STL CONTAINER</h2><p>Explore common containers in the C++ Standard Library.</p></div></div>
+          <div class="lesson-grid">
+            <article class="lesson-card" data-search="15 stl container vector list set map stack queue priority queue pair tuple">
+              <div class="lesson-top"><span class="lesson-number">LESSON 15</span><span class="lesson-status">Curriculum</span></div>
+              <h3>Intro to STL Container</h3><p class="teach-label">What you will learn</p><ul><li>vector and list</li><li>set and map</li><li>stack and queue</li><li>priority queue</li><li>pair and tuple</li></ul></article>
+          </div>
+        </section>
+
+        <section class="level" data-level="7">
+          <div class="level-heading"><span class="level-number">07</span><div><h2>LEVEL 7 · ITERATOR</h2><p>Learn to navigate through container elements.</p></div></div>
+          <div class="lesson-grid">
+            <article class="lesson-card" data-search="16 iterator iterators">
+              <div class="lesson-top"><span class="lesson-number">LESSON 16</span><span class="lesson-status">Curriculum</span></div>
+              <h3>Iterator</h3><p class="teach-label">What you will learn</p><ul><li>Iterator</li></ul></article>
+          </div>
+        </section>
       </div>
-      <div class="notice">Story Mode is designed as a structured progression. Complete the foundations before moving on to harder topics. Later chapters are planned and are not playable yet.</div>
+      <div class="empty" id="noResults">No lessons match your search. Try another keyword, such as <code>array</code>, <code>loop</code>, or <code>function</code>.</div>
+      <div class="notice">This is the current Story Mode curriculum outline. Lesson boxes show the topics each lesson will teach; lesson content and progression features can be connected as they are developed.</div>
     </section>
+
     <section id="casualView" hidden>
       <h2 class="section-title">PROBLEM COLLECTION</h2>
       <p class="intro">All available problems are gathered here. Pick any problem you want; there is no required order or fixed learning path.</p>
@@ -116,7 +190,7 @@
       document.title = "SPKGrader | Story Mode";
       document.getElementById("eyebrow").textContent = "YOUR LEARNING ADVENTURE";
       document.getElementById("pageTitle").textContent = "STORY MODE";
-      document.getElementById("pageIntro").textContent = "Follow the learning path from your first cin and cout to increasingly difficult C++ concepts and advanced problem solving.";
+      document.getElementById("pageIntro").textContent = "Follow the learning path from C++ basics to advanced programming topics.";
       storyView.hidden = false;
     } else if (mode === "casual") {
       document.title = "SPKGrader | Casual Mode";
@@ -126,6 +200,28 @@
       casualView.hidden = false;
     } else {
       document.title = "SPKGrader | Choose a Mode";
+    }
+
+    const lessonSearch = document.getElementById("lessonSearch");
+    if (lessonSearch) {
+      const lessonCards = [...document.querySelectorAll(".lesson-card")];
+      const levels = [...document.querySelectorAll(".level")];
+      const searchCount = document.getElementById("searchCount");
+      const noResults = document.getElementById("noResults");
+      lessonSearch.addEventListener("input", () => {
+        const query = lessonSearch.value.trim().toLowerCase();
+        let visible = 0;
+        lessonCards.forEach(card => {
+          const matches = !query || (card.textContent + " " + card.dataset.search).toLowerCase().includes(query);
+          card.hidden = !matches;
+          if (matches) visible++;
+        });
+        levels.forEach(level => {
+          level.hidden = !level.querySelector(".lesson-card:not([hidden])");
+        });
+        searchCount.textContent = visible + (visible === 1 ? " lesson found" : " lessons found");
+        noResults.style.display = visible ? "none" : "block";
+      });
     }
   </script>
 </body>
