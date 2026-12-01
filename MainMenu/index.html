@@ -28,6 +28,21 @@
         var(--page);
       color: var(--ink);
     }
+    .account-link {
+      position: fixed;
+      top: 22px;
+      right: 24px;
+      z-index: 10;
+      padding: 11px 14px;
+      border: 1px solid #51416f;
+      border-radius: 7px;
+      background: #171326dd;
+      color: #d8c9ef;
+      font: 9px "Press Start 2P", monospace;
+      text-decoration: none;
+      transition: border-color .15s, background .15s;
+    }
+    .account-link:hover { border-color: #a78bfa; background: #302641; }
     main {
       width: min(100%, 1000px);
       text-align: center;
@@ -195,6 +210,7 @@
     }
     @keyframes blink { to { visibility: hidden; } }
     @media (max-width: 600px) {
+      .account-link { top: 12px; right: 12px; padding: 9px 10px; font-size: 8px; }
       .mode-grid { grid-template-columns: 1fr; gap: 34px; }
       .mode-section.open { margin-top: 54px; }
       .mode-tooltip { bottom: auto; top: calc(100% + 10px); }
@@ -207,6 +223,7 @@
   </style>
 </head>
 <body>
+  <a class="account-link" href="/Login/">ACCOUNT</a>
   <main aria-label="SPKGrader home">
     <h1>SPKGrader</h1>
     <div class="tagline-wrap">
