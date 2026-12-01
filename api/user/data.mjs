@@ -22,6 +22,12 @@ export async function PUT(request) {
     if (typeof body.displayName === "string") {
       const displayName = body.displayName.trim();
       if (displayName.length < 1 || displayName.length > 40) return json({ error: "Display name must be 1–40 characters." }, 400);
+      const users = await getUsersCollection();
+      const sameName = await users.findOne({
+        _id: { $ne: user._id },
+        $or: [{ displayName }, { username: displayName }]
+      }, { projection: { _id: 1 }, collation: { locale: "en", strength: 2 } });
+      if (sameName) return json({ error: "That display name is already in use. Please choose a different name." }, 409);
       updates.displayName = displayName;
     }
     if (typeof body.savedCode === "string") {
