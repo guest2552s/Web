@@ -134,7 +134,7 @@
     function showAccount(user,savedCode=""){
       currentUser=user; authView.hidden=true; accountView.hidden=false;
       document.getElementById("welcomeName").textContent="Welcome, "+(user.displayName||user.username)+"!";
-      document.getElementById("accountEmail").textContent=user.username;
+      document.getElementById("accountUsername").textContent=user.username;
       document.getElementById("avatar").textContent=(user.displayName||user.username||"P").slice(0,1).toUpperCase();
       document.getElementById("displayName").value=user.displayName||user.username;
       const progress=user.progress||{};
