@@ -209,7 +209,7 @@
                 if (!response.ok) return;
                 const data = await response.json();
                 isLoggedIn = true;
-                if (data.savedCode && editor && editor.getValue().trim() === '#include <bits/stdc++.h>\\nusing namespace std;\\n\\nint main() {\\n    \\n    return 0;\\n}') {
+                if (data.savedCode && editor) {
                     editor.setValue(data.savedCode);
                     document.getElementById('out').textContent = 'Your saved code draft has been restored.';
                 }
