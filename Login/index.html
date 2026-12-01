@@ -3,34 +3,181 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Login</title>
+  <title>SPKGrader | Account</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
   <style>
-    :root {
-      color-scheme: dark;
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #0b0912;
-      color: #f4efff;
-    }
-    * { box-sizing: border-box; }
-    body {
-      min-height: 100vh;
-      margin: 0;
-      display: grid;
-      place-items: center;
-      background:
-        radial-gradient(ellipse at 50% 0%, rgba(126, 78, 190, .18), transparent 36rem),
-        #0b0912;
-    }
-    h1 {
-      margin: 0;
-      color: #eee5ff;
-      font-size: clamp(2rem, 6vw, 3.5rem);
-      font-weight: 650;
-      letter-spacing: -.04em;
-    }
+    :root{color-scheme:dark;--bg:#0b0912;--panel:#171326;--panel2:#211b32;--line:#39314d;--text:#f4efff;--muted:#b9add1;--purple:#a78bfa;--gold:#d6b779;--green:#91b68a;--red:#f08b91}
+    *{box-sizing:border-box}
+    body{min-height:100vh;margin:0;padding:24px;color:var(--text);font-family:Arial,"Noto Sans Thai",sans-serif;background:radial-gradient(ellipse at 50% 0%,#292044 0%,#171226 38%,transparent 75%),var(--bg)}
+    .shell{width:min(480px,100%);margin:0 auto}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:34px}
+    .brand{font:clamp(11px,2.3vw,15px) "Press Start 2P",monospace;color:var(--text);text-decoration:none;text-shadow:3px 3px #493778}
+    .back{color:var(--muted);font-size:13px;text-decoration:none}
+    .back:hover{color:white}
+    .panel{padding:clamp(20px,5vw,32px);border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#211b32ee,#151120f2);box-shadow:0 18px 50px #00000055}
+    .eyebrow{color:var(--gold);font:9px/1.8 "Press Start 2P",monospace}
+    h1{margin:14px 0 9px;font:clamp(17px,4vw,22px)/1.6 "Press Start 2P",monospace}
+    .intro{margin:0 0 24px;color:var(--muted);font-size:14px;line-height:1.7}
+    .tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:5px;margin-bottom:22px;border:1px solid var(--line);border-radius:9px;background:#100e18}
+    .tab{padding:11px 8px;border:0;border-radius:6px;background:transparent;color:var(--muted);cursor:pointer;font-weight:700}
+    .tab.active{background:#392d50;color:#f4efff;box-shadow:inset 0 0 0 1px #655282}
+    .field{display:grid;gap:7px;margin:14px 0}
+    label{color:#d8cde8;font-size:12px;font-weight:700}
+    input{width:100%;padding:13px 14px;border:1px solid #49405b;border-radius:7px;outline:none;background:#100e18;color:var(--text);font:14px Arial,sans-serif}
+    input:focus{border-color:var(--purple);box-shadow:0 0 0 3px #a78bfa20}
+    input::placeholder{color:#766d86}
+    .hint{color:#9186a3;font-size:11px;line-height:1.6}
+    .primary{width:100%;margin-top:12px;padding:14px;border:1px solid #8068a5;border-radius:7px;background:linear-gradient(180deg,#493660,#302340);color:#fff;font:10px "Press Start 2P",monospace;line-height:1.8;cursor:pointer}
+    .primary:hover{filter:brightness(1.15)}
+    .primary:disabled{opacity:.55;cursor:wait}
+    .message{min-height:22px;margin:13px 0 0;color:var(--red);font-size:13px;line-height:1.6}
+    .message.success{color:var(--green)}
+    [hidden]{display:none!important}
+    .account{width:min(680px,100%);margin:0 auto}
+    .profile-top{display:flex;align-items:center;gap:15px;margin:20px 0}
+    .avatar{display:grid;place-items:center;width:54px;height:54px;border:1px solid #75628f;border-radius:12px;background:#302641;color:#e7d9ff;font:17px "Press Start 2P",monospace}
+    .profile-top h2{margin:0 0 5px;font-size:18px}
+    .profile-top p{margin:0;color:var(--muted);font-size:13px}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0}
+    .stat{padding:15px 10px;border:1px solid var(--line);border-radius:9px;background:#151120;text-align:center}
+    .stat strong{display:block;color:#e8dafa;font:15px "Press Start 2P",monospace}
+    .stat span{display:block;margin-top:10px;color:var(--muted);font-size:11px}
+    .section-title{margin:24px 0 10px;color:var(--gold);font:9px/1.8 "Press Start 2P",monospace}
+    .secondary{padding:11px 14px;border:1px solid #51416f;border-radius:7px;background:#211b32;color:var(--text);cursor:pointer}
+    .secondary:hover{border-color:var(--purple)}
+    .logout{margin-top:22px;color:#e5a1a6;border-color:#71464d}
+    footer{margin-top:22px;color:#81778f;font-size:11px;line-height:1.6;text-align:center}
+    @media(max-width:430px){body{padding:17px}.stats{gap:6px}.stat{padding:13px 5px}.stat strong{font-size:12px}}
   </style>
 </head>
 <body>
-  <main><h1>Login Test</h1></main>
+  <main class="shell" id="authView">
+    <header><a class="brand" href="/MainMenu/">SPKGrader</a><a class="back" href="/MainMenu/">← Home</a></header>
+    <section class="panel">
+      <div class="eyebrow">PLAYER ACCOUNT</div>
+      <h1 id="formTitle">WELCOME BACK</h1>
+      <p class="intro" id="formIntro">Log in to continue your coding journey and access your saved progress.</p>
+      <div class="tabs" role="tablist" aria-label="Account options">
+        <button class="tab active" id="loginTab" type="button" role="tab" aria-selected="true">Log in</button>
+        <button class="tab" id="registerTab" type="button" role="tab" aria-selected="false">Create account</button>
+      </div>
+      <form id="loginForm">
+        <div class="field"><label for="loginEmail">Email</label><input id="loginEmail" type="email" autocomplete="email" maxlength="254" required placeholder="you@example.com"></div>
+        <div class="field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required maxlength="128" placeholder="Your password"></div>
+        <button class="primary" type="submit">LOG IN</button>
+      </form>
+      <form id="registerForm" hidden>
+        <div class="field"><label for="registerUsername">Username</label><input id="registerUsername" autocomplete="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" required placeholder="YourPlayerName"><span class="hint">3–24 letters, numbers, or underscores.</span></div>
+        <div class="field"><label for="registerEmail">Email</label><input id="registerEmail" type="email" autocomplete="email" maxlength="254" required placeholder="you@example.com"></div>
+        <div class="field"><label for="registerPassword">Password</label><input id="registerPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required placeholder="At least 8 characters"></div>
+        <div class="field"><label for="confirmPassword">Confirm password</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required placeholder="Enter password again"></div>
+        <button class="primary" type="submit">CREATE ACCOUNT</button>
+      </form>
+      <p class="message" id="authMessage" role="status" aria-live="polite"></p>
+    </section>
+    <footer>Your account and saved progress are stored securely on SPKGrader's database.</footer>
+  </main>
+
+  <main class="account" id="accountView" hidden>
+    <header><a class="brand" href="/MainMenu/">SPKGrader</a><a class="back" href="/MainMenu/">← Home</a></header>
+    <section class="panel">
+      <div class="eyebrow">PLAYER PROFILE</div>
+      <div class="profile-top"><div class="avatar" id="avatar">P</div><div><h2 id="welcomeName">Welcome!</h2><p id="accountEmail"></p></div></div>
+      <div class="stats">
+        <div class="stat"><strong id="lessonCount">0</strong><span>Lessons done</span></div>
+        <div class="stat"><strong id="problemCount">0</strong><span>Problems solved</span></div>
+        <div class="stat"><strong id="xpCount">0</strong><span>Total XP</span></div>
+      </div>
+      <div class="section-title">PROFILE SETTINGS</div>
+      <form id="profileForm">
+        <div class="field"><label for="displayName">Display name</label><input id="displayName" maxlength="40" required></div>
+        <button class="secondary" type="submit">Save profile</button>
+      </form>
+      <p class="message" id="profileMessage" role="status" aria-live="polite"></p>
+      <div class="section-title">SAVED DATA</div>
+      <p class="intro" id="savedSummary">Your lesson progress and code drafts will appear here when saved.</p>
+      <button class="secondary logout" id="logoutBtn" type="button">Log out</button>
+    </section>
+    <footer>Progress is linked to your account, so it can follow you across devices.</footer>
+  </main>
+
+  <script>
+    const authView=document.getElementById("authView");
+    const accountView=document.getElementById("accountView");
+    const loginForm=document.getElementById("loginForm");
+    const registerForm=document.getElementById("registerForm");
+    const authMessage=document.getElementById("authMessage");
+    let currentUser=null;
+
+    function setTab(mode){
+      const registering=mode==="register";
+      loginForm.hidden=registering; registerForm.hidden=!registering;
+      document.getElementById("loginTab").classList.toggle("active",!registering);
+      document.getElementById("registerTab").classList.toggle("active",registering);
+      document.getElementById("loginTab").setAttribute("aria-selected",String(!registering));
+      document.getElementById("registerTab").setAttribute("aria-selected",String(registering));
+      document.getElementById("formTitle").textContent=registering?"CREATE YOUR ACCOUNT":"WELCOME BACK";
+      document.getElementById("formIntro").textContent=registering?"Create an account to save your profile, code drafts, and learning progress.":"Log in to continue your coding journey and access your saved progress.";
+      authMessage.textContent=""; authMessage.className="message";
+    }
+    document.getElementById("loginTab").addEventListener("click",()=>setTab("login"));
+    document.getElementById("registerTab").addEventListener("click",()=>setTab("register"));
+
+    async function api(url,options={}){
+      const response=await fetch(url,{credentials:"same-origin",...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok) throw new Error(data.error||"Something went wrong.");
+      return data;
+    }
+    function showAccount(user,savedCode=""){
+      currentUser=user; authView.hidden=true; accountView.hidden=false;
+      document.getElementById("welcomeName").textContent="Welcome, "+(user.displayName||user.username)+"!";
+      document.getElementById("accountEmail").textContent=user.email;
+      document.getElementById("avatar").textContent=(user.displayName||user.username||"P").slice(0,1).toUpperCase();
+      document.getElementById("displayName").value=user.displayName||user.username;
+      const progress=user.progress||{};
+      document.getElementById("lessonCount").textContent=(progress.completedLessons||[]).length;
+      document.getElementById("problemCount").textContent=(progress.completedProblems||[]).length;
+      document.getElementById("xpCount").textContent=progress.xp||0;
+      document.getElementById("savedSummary").textContent=savedCode?"A code draft is saved to your account. Your progress is stored in the database.":"Your progress is stored in the database. Your code draft will appear here after you save it from Code Playground.";
+    }
+    async function loadSession(){
+      try{
+        const data=await api("/api/auth/me");
+        if(data.user){
+          const saved=await api("/api/user/data");
+          showAccount(saved.user,saved.savedCode||"");
+        }
+      }catch(error){authMessage.textContent=error.message;}
+    }
+    loginForm.addEventListener("submit",async(event)=>{
+      event.preventDefault(); const button=loginForm.querySelector("button");
+      button.disabled=true;button.textContent="LOGGING IN...";authMessage.textContent="";authMessage.className="message";
+      try{const data=await api("/api/auth/login",{method:"POST",body:JSON.stringify({email:document.getElementById("loginEmail").value,password:document.getElementById("loginPassword").value})});showAccount(data.user);}
+      catch(error){authMessage.textContent=error.message;}
+      finally{button.disabled=false;button.textContent="LOG IN";}
+    });
+    registerForm.addEventListener("submit",async(event)=>{
+      event.preventDefault(); const button=registerForm.querySelector("button");
+      const password=document.getElementById("registerPassword").value;
+      if(password!==document.getElementById("confirmPassword").value){authMessage.textContent="Passwords do not match.";return;}
+      button.disabled=true;button.textContent="CREATING...";authMessage.textContent="";authMessage.className="message";
+      try{const data=await api("/api/auth/register",{method:"POST",body:JSON.stringify({username:document.getElementById("registerUsername").value,email:document.getElementById("registerEmail").value,password})});showAccount(data.user);}
+      catch(error){authMessage.textContent=error.message;}
+      finally{button.disabled=false;button.textContent="CREATE ACCOUNT";}
+    });
+    document.getElementById("profileForm").addEventListener("submit",async(event)=>{
+      event.preventDefault();const message=document.getElementById("profileMessage");message.textContent="Saving...";message.className="message";
+      try{const data=await api("/api/user/data",{method:"PUT",body:JSON.stringify({displayName:document.getElementById("displayName").value})});showAccount(data.user,data.savedCode||"");message.textContent="Profile saved successfully.";message.className="message success";}
+      catch(error){message.textContent=error.message;}
+    });
+    document.getElementById("logoutBtn").addEventListener("click",async()=>{
+      try{await api("/api/auth/logout",{method:"POST"});currentUser=null;accountView.hidden=true;authView.hidden=false;setTab("login");}
+      catch(error){document.getElementById("profileMessage").textContent=error.message;}
+    });
+    loadSession();
+  </script>
 </body>
 </html>
