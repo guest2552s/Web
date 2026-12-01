@@ -64,27 +64,27 @@
         <button class="tab" id="registerTab" type="button" role="tab" aria-selected="false">Create account</button>
       </div>
       <form id="loginForm">
-        <div class="field"><label for="loginEmail">Email</label><input id="loginEmail" type="email" autocomplete="email" maxlength="254" required placeholder="you@example.com"></div>
+        <div class="field"><label for="loginUsername">Username</label><input id="loginUsername" autocomplete="username" minlength="3" maxlength="24" required placeholder="YourPlayerName"></div>
         <div class="field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required maxlength="128" placeholder="Your password"></div>
         <button class="primary" type="submit">LOG IN</button>
       </form>
       <form id="registerForm" hidden>
         <div class="field"><label for="registerUsername">Username</label><input id="registerUsername" autocomplete="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" required placeholder="YourPlayerName"><span class="hint">3–24 letters, numbers, or underscores.</span></div>
-        <div class="field"><label for="registerEmail">Email</label><input id="registerEmail" type="email" autocomplete="email" maxlength="254" required placeholder="you@example.com"></div>
+        
         <div class="field"><label for="registerPassword">Password</label><input id="registerPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required placeholder="At least 8 characters"></div>
         <div class="field"><label for="confirmPassword">Confirm password</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required placeholder="Enter password again"></div>
         <button class="primary" type="submit">CREATE ACCOUNT</button>
       </form>
       <p class="message" id="authMessage" role="status" aria-live="polite"></p>
     </section>
-    <footer>Your account and saved progress are stored securely on SPKGrader's database.</footer>
+    <footer>Your username, password, and saved progress are stored securely on SPKGrader's database.</footer>
   </main>
 
   <main class="account" id="accountView" hidden>
     <header><a class="brand" href="/MainMenu/">SPKGrader</a><a class="back" href="/MainMenu/">← Home</a></header>
     <section class="panel">
       <div class="eyebrow">PLAYER PROFILE</div>
-      <div class="profile-top"><div class="avatar" id="avatar">P</div><div><h2 id="welcomeName">Welcome!</h2><p id="accountEmail"></p></div></div>
+      <div class="profile-top"><div class="avatar" id="avatar">P</div><div><h2 id="welcomeName">Welcome!</h2><p id="accountUsername"></p></div></div>
       <div class="stats">
         <div class="stat"><strong id="lessonCount">0</strong><span>Lessons done</span></div>
         <div class="stat"><strong id="problemCount">0</strong><span>Problems solved</span></div>
@@ -134,7 +134,7 @@
     function showAccount(user,savedCode=""){
       currentUser=user; authView.hidden=true; accountView.hidden=false;
       document.getElementById("welcomeName").textContent="Welcome, "+(user.displayName||user.username)+"!";
-      document.getElementById("accountEmail").textContent=user.email;
+      document.getElementById("accountEmail").textContent=user.username;
       document.getElementById("avatar").textContent=(user.displayName||user.username||"P").slice(0,1).toUpperCase();
       document.getElementById("displayName").value=user.displayName||user.username;
       const progress=user.progress||{};
@@ -155,7 +155,7 @@
     loginForm.addEventListener("submit",async(event)=>{
       event.preventDefault(); const button=loginForm.querySelector("button");
       button.disabled=true;button.textContent="LOGGING IN...";authMessage.textContent="";authMessage.className="message";
-      try{const data=await api("/api/auth/login",{method:"POST",body:JSON.stringify({email:document.getElementById("loginEmail").value,password:document.getElementById("loginPassword").value})});showAccount(data.user);}
+      try{const data=await api("/api/auth/login",{method:"POST",body:JSON.stringify({username:document.getElementById("loginUsername").value,password:document.getElementById("loginPassword").value})});showAccount(data.user);}
       catch(error){authMessage.textContent=error.message;}
       finally{button.disabled=false;button.textContent="LOG IN";}
     });
@@ -164,7 +164,7 @@
       const password=document.getElementById("registerPassword").value;
       if(password!==document.getElementById("confirmPassword").value){authMessage.textContent="Passwords do not match.";return;}
       button.disabled=true;button.textContent="CREATING...";authMessage.textContent="";authMessage.className="message";
-      try{const data=await api("/api/auth/register",{method:"POST",body:JSON.stringify({username:document.getElementById("registerUsername").value,email:document.getElementById("registerEmail").value,password})});showAccount(data.user);}
+      try{const data=await api("/api/auth/register",{method:"POST",body:JSON.stringify({username:document.getElementById("registerUsername").value,password})});showAccount(data.user);}
       catch(error){authMessage.textContent=error.message;}
       finally{button.disabled=false;button.textContent="CREATE ACCOUNT";}
     });
