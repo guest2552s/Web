@@ -28,6 +28,9 @@
     #lessonSearch { width:100%; padding:15px 16px 15px 46px; border:1px solid #51416f; border-radius:9px; outline:none; background:#151120; color:var(--text); font:14px Arial,"Noto Sans Thai",sans-serif; box-shadow:0 8px 24px #00000022; }
     #lessonSearch::placeholder { color:#887e9a; }
     #lessonSearch:focus { border-color:var(--purple); box-shadow:0 0 0 3px #a78bfa20; }
+    .filter-row { display:flex; gap:10px; margin:20px 0 10px; }
+    .filter-row input, .filter-row select { min-width:0; flex:1; padding:13px 14px; border:1px solid #51416f; border-radius:8px; outline:none; background:#151120; color:var(--text); font:14px Arial,"Noto Sans Thai",sans-serif; }
+    .filter-row input:focus, .filter-row select:focus { border-color:var(--purple); box-shadow:0 0 0 3px #a78bfa20; }
     .search-meta { display:flex; justify-content:space-between; gap:12px; margin-top:9px; color:#9287a4; font-size:12px; }
     .level { margin-top:30px; }
     .level-heading { display:flex; align-items:center; gap:13px; margin-bottom:14px; }
@@ -72,11 +75,14 @@
 
     <section id="storyView" hidden>
       <h2 class="section-title">STORY · LEARNING PATH</h2>
-      <label class="search-wrap" for="lessonSearch">
+      <div class="filter-row">
+      <label class="search-wrap" for="lessonSearch" style="flex:2;margin:0">
         <span class="search-icon" aria-hidden="true">⌕</span>
         <input id="lessonSearch" type="search" placeholder="Search lessons or topics... (e.g. vector, loop, cin)" autocomplete="off">
       </label>
-      <div class="search-meta"><span id="searchCount">16 lessons</span><span>Search by lesson name or topic</span></div>
+      <select id="storyLevelFilter" aria-label="Filter lessons by level"><option value="">All levels</option><option value="1">Level 1 · Basic</option><option value="2">Level 2 · Condition</option><option value="3">Level 3 · Multiple Data</option><option value="4">Level 4 · Function</option><option value="6">Level 6 · STL Container</option><option value="7">Level 7 · Iterator</option></select>
+      </div>
+      <div class="search-meta"><span id="searchCount">16 lessons</span><span>Search by topic or filter by level</span></div>
       <div id="lessonLevels">
         <section class="level" data-level="1">
           <div class="level-heading"><span class="level-number">01</span><div><h2>LEVEL 1 · BASIC</h2><p>Learn the foundations of C++ programming.</p></div></div>
@@ -172,15 +178,14 @@
     <section id="casualView" hidden>
       <h2 class="section-title">PROBLEM COLLECTION</h2>
       <p class="intro">All available problems are gathered here. Pick any problem you want; there is no required order or fixed learning path.</p>
-      <div class="cards" style="margin-top:20px">
-        <article class="card">
-          <div class="tag">C++ · BEGINNER · AVAILABLE</div>
-          <h2>Sum of Two Integers</h2>
-          <p>Read two integers A and B, then print their sum. A quick practice problem for input and output.</p>
-          <a class="action" href="/Code-Playground/">▶ SOLVE PROBLEM</a>
-        </article>
+      <div class="filter-row">
+        <input id="casualSearch" type="search" placeholder="Search problems or tags..." autocomplete="off" aria-label="Search Casual problems">
+        <select id="casualTagFilter" aria-label="Filter problems by tag"><option value="">All tags</option></select>
       </div>
-      <div class="notice">This is the start of the Casual problem bank. Only the first problem is currently connected; more problems can be added to this collection later.</div>
+      <div class="search-meta"><span id="problemCount">Loading problems…</span><span>Search by title or filter by tag</span></div>
+      <div class="cards" id="problemCards" style="margin-top:20px"></div>
+      <div class="empty" id="noProblems">No problems match your filters. Try another keyword or tag.</div>
+      <div class="notice" id="problemLoadMessage">Problems are saved to the site database and will appear here after loading.</div>
     </section>
     <footer>SPKGrader · Learn by solving. Grow by building.</footer>
   </main>
@@ -206,6 +211,7 @@
     }
 
     const lessonSearch = document.getElementById("lessonSearch");
+    const storyLevelFilter = document.getElementById("storyLevelFilter");
     if (lessonSearch) {
       const lessonCards = [...document.querySelectorAll(".lesson-card")];
       const levels = [...document.querySelectorAll(".level")];
@@ -215,7 +221,8 @@
         const query = lessonSearch.value.trim().toLowerCase();
         let visible = 0;
         lessonCards.forEach(card => {
-          const matches = !query || (card.textContent + " " + card.dataset.search).toLowerCase().includes(query);
+          const levelMatches = !storyLevelFilter.value || card.closest(".level").dataset.level === storyLevelFilter.value;
+          const matches = levelMatches && (!query || (card.textContent + " " + card.dataset.search).toLowerCase().includes(query));
           card.hidden = !matches;
           if (matches) visible++;
         });
@@ -225,7 +232,48 @@
         searchCount.textContent = visible + (visible === 1 ? " lesson found" : " lessons found");
         noResults.style.display = visible ? "none" : "block";
       });
+      storyLevelFilter.addEventListener("change", () => lessonSearch.dispatchEvent(new Event("input")));
     }
+
+    const casualSearch = document.getElementById("casualSearch");
+    const casualTagFilter = document.getElementById("casualTagFilter");
+    const problemCards = document.getElementById("problemCards");
+    const problemCount = document.getElementById("problemCount");
+    const noProblems = document.getElementById("noProblems");
+    const problemLoadMessage = document.getElementById("problemLoadMessage");
+    let casualProblems = [];
+    function renderProblems() {
+      const query = casualSearch.value.trim().toLowerCase();
+      const tag = casualTagFilter.value;
+      const matches = casualProblems.filter(problem => (!tag || problem.tags.includes(tag)) && (!query || (problem.title + " " + problem.description + " " + problem.tags.join(" ")).toLowerCase().includes(query)));
+      problemCards.replaceChildren();
+      for (const problem of matches) {
+        const card = document.createElement("article"); card.className = "card";
+        const tags = document.createElement("div"); tags.className = "tag"; tags.textContent = problem.tags.length ? problem.tags.join(" · ") : "CASUAL · AVAILABLE";
+        const title = document.createElement("h2"); title.textContent = problem.title;
+        const description = document.createElement("p"); description.textContent = problem.description || "Open the statement to read the problem.";
+        const link = document.createElement("a"); link.className = "action"; link.href = "/api/problems/statement?id=" + encodeURIComponent(problem.id); link.target = "_blank"; link.rel = "noopener"; link.textContent = "▤ VIEW STATEMENT (LOG IN)";
+        const solve = document.createElement("a"); solve.className = "action"; solve.href = "/Code-Playground/?problem=" + encodeURIComponent(problem.id); solve.textContent = "▶ SOLVE PROBLEM"; solve.style.marginLeft = "8px";
+        card.append(tags, title, description, link, solve); problemCards.appendChild(card);
+      }
+      problemCount.textContent = matches.length + (matches.length === 1 ? " problem found" : " problems found");
+      noProblems.style.display = matches.length ? "none" : "block";
+    }
+    casualSearch.addEventListener("input", renderProblems);
+    casualTagFilter.addEventListener("change", renderProblems);
+    async function loadCasualProblems() {
+      try {
+        const response = await fetch("/api/problems", { cache:"no-store" });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Problem list is unavailable.");
+        casualProblems = data.problems || [];
+        const tags = [...new Set(casualProblems.flatMap(problem => problem.tags || []))].sort((a,b) => a.localeCompare(b));
+        for (const tag of tags) { const option = document.createElement("option"); option.value = tag; option.textContent = tag; casualTagFilter.appendChild(option); }
+        problemLoadMessage.hidden = true;
+        renderProblems();
+      } catch (error) { problemCount.textContent = "Could not load problems"; problemLoadMessage.textContent = error.message || "Could not load problems."; noProblems.style.display = "block"; }
+    }
+    loadCasualProblems();
   </script>
 </body>
 </html>

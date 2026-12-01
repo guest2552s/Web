@@ -26,7 +26,7 @@ function makeToken() {
   return unsigned + "." + sign(unsigned);
 }
 
-function isAuthorized(request) {
+export function isAuthorized(request) {
   const cookieHeader = request.headers.get("cookie") || "";
   const item = cookieHeader.split(";").map((part) => part.trim()).find((part) => part.startsWith(COOKIE_NAME + "="));
   if (!item) return false;

@@ -1,3 +1,6 @@
+import { ObjectId } from "mongodb";
+import { getDatabase } from "../lib/auth.js";
+
 const encodeBase64 = (value) => Buffer.from(value, "utf8").toString("base64");
 const decodeBase64 = (value) =>
   value ? Buffer.from(value, "base64").toString("utf8") : "";
@@ -87,9 +90,7 @@ async function runSingle(sourceCode, stdin) {
     hint: stderr ? getHint(stderr) : "Check your program logic, input, and resource usage."
   };
 }
-
-async function runSubmission(sourceCode) {
-  const testCases = JSON.parse(process.env.TEST_CASES_JSON || "[]");
+async function runSubmission(sourceCode, testCases) {
   if (!Array.isArray(testCases) || testCases.length === 0) {
     throw new Error("No test cases are configured.");
   }
@@ -129,7 +130,18 @@ export async function POST(request) {
       return Response.json(result);
     }
 
-    const result = await runSubmission(sourceCode);
+    let testCases;
+    if (typeof body.problem_id === "string") {
+      if (!ObjectId.isValid(body.problem_id)) return Response.json({ error: "Problem was not found." }, { status: 404 });
+      const problem = await (await getDatabase()).collection("casualProblems").findOne(
+        { _id: new ObjectId(body.problem_id) }, { projection: { tests: 1 } }
+      );
+      if (!problem) return Response.json({ error: "Problem was not found." }, { status: 404 });
+      testCases = (problem.tests || []).map((test) => ({ input: test.input, expected: test.expectedOutput }));
+    } else {
+      return Response.json({ error: "Select a problem before submitting." }, { status: 400 });
+    }
+    const result = await runSubmission(sourceCode, testCases);
     return Response.json(result);
   } catch (error) {
     console.error("Playground run failed:", error);

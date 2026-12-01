@@ -141,32 +141,19 @@
 <body>
     <main class="workspace">
         <section class="problem-panel">
-            <div class="episode-tag">📚 EPISODE 1</div>
-            <h1 class="episode-title">ชื่อ Episode</h1>
+            <div class="episode-tag">CASUAL PROBLEM</div>
+            <h1 class="episode-title" id="problemTitle">Loading problem…</h1>
             <div class="section-line"></div>
 
             <article class="info-card">
-                <h2 class="info-heading">เนื้อเรื่อง</h2>
-                <p class="info-content">คุณได้รับภารกิจแรกในการฝึกเขียนโปรแกรม จงใช้ความรู้ C++ เพื่อผ่านด่านนี้ให้สำเร็จ!</p>
+                <h2 class="info-heading">Problem details</h2>
+                <p class="info-content" id="problemDescription">Loading…</p>
             </article>
 
             <article class="info-card">
-                <h2 class="info-heading">โจทย์</h2>
-                <p class="info-content">รับจำนวนเต็มสองจำนวน A และ B แล้วแสดงผลบวกของจำนวนทั้งสอง</p>
-            </article>
-
-            <article class="info-card">
-                <h2 class="info-heading">ตัวอย่าง (Test Case)</h2>
-                <div class="testcase">
-                    <div class="test-box">
-                        <div class="test-box-head"><strong>INPUT</strong><button class="copy-test-btn" onclick="copyTestCase('testInput', this)">COPY</button></div>
-                        <code id="testInput">3 5</code>
-                    </div>
-                    <div class="test-box">
-                        <div class="test-box-head"><strong>OUTPUT</strong><button class="copy-test-btn" onclick="copyTestCase('testOutput', this)">COPY</button></div>
-                        <code id="testOutput">8</code>
-                    </div>
-                </div>
+                <h2 class="info-heading">Statement</h2>
+                <p class="info-content">Open the uploaded PDF statement to read the full problem.</p>
+                <a class="account-link" id="statementLink" target="_blank" rel="noopener" href="#">VIEW PDF STATEMENT</a>
             </article>
 
             <button class="next-btn" id="nextBtn" disabled>➜ ด่านถัดไป</button>
@@ -200,6 +187,26 @@
     </main>
 
     <script>
+        const activeProblemId = new URLSearchParams(location.search).get('problem');
+        if (!activeProblemId) location.replace('/MainMenu1/?mode=casual');
+        async function loadProblem() {
+            try {
+                document.getElementById('nextBtn').style.display = 'none';
+                document.getElementById('nextNote').textContent = 'Submit checks your solution against the private test case.';
+                const response = await fetch('/api/problems?id=' + encodeURIComponent(activeProblemId), { cache:'no-store' });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error || 'Could not load this problem.');
+                document.getElementById('problemTitle').textContent = data.problem.title;
+                document.getElementById('problemDescription').textContent = data.problem.description || 'Open the PDF statement for the complete problem.';
+                document.getElementById('statementLink').href = '/api/problems/statement?id=' + encodeURIComponent(activeProblemId);
+            } catch (error) {
+                document.getElementById('problemTitle').textContent = 'Problem unavailable';
+                document.getElementById('problemDescription').textContent = error.message || 'Could not load this problem.';
+                document.getElementById('runBtn').disabled = true;
+                document.getElementById('submitBtn').disabled = true;
+            }
+        }
+        loadProblem();
         let editor = null;
         let editorReady = false;
         let isBusy = false;
@@ -244,7 +251,7 @@
                 if (!currentResponse.ok) throw new Error('Could not load account progress.');
                 const current = await currentResponse.json();
                 const progress = current.user.progress || {};
-                const completedProblems = [...new Set([...(progress.completedProblems || []), 'episode-1-sum-two-integers'])];
+                const completedProblems = [...new Set([...(progress.completedProblems || []), activeProblemId])];
                 const saveResponse = await fetch('/api/user/data', {
                     method: 'PUT',
                     credentials: 'same-origin',
@@ -330,6 +337,8 @@
                 const payload = { source_code: editor.getValue(), mode: mode };
                 if (mode === 'run') {
                     payload.stdin = document.getElementById('customInput').value;
+                } else {
+                    payload.problem_id = activeProblemId;
                 }
 
                 const response = await fetch('/api/run', {
