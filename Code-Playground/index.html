@@ -80,6 +80,8 @@
             border-bottom: 1px solid var(--border);
         }
         .file-name { color: #b0a5c2; font: 12px Consolas, monospace; }
+        .account-link { color:#d8c9ef; text-decoration:none; border:1px solid #51416f; border-radius:6px; padding:7px 9px; font:9px "Press Start 2P",monospace; }
+        .account-link:hover { border-color:#a78bfa; background:#302641; }
         .file-name::before { content: "●"; color: #a78bfa; margin-right: 8px; }
         .actions { display: flex; gap: 8px; }
         .action-btn {
@@ -175,6 +177,7 @@
             <header class="editor-topbar">
                 <span class="file-name">solution.cpp</span>
                 <div class="actions">
+                    <a class="account-link" href="/Login/">ACCOUNT</a>
                     <button class="action-btn run-btn" id="runBtn" onclick="runCode()" disabled>▶ Run</button>
                     <button class="action-btn submit-btn" id="submitBtn" onclick="submitCode()" disabled>✓ Submit</button>
                 </div>
