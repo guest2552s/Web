@@ -15,6 +15,9 @@
     .top { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:44px; }
     .brand { color:var(--text); font:clamp(12px,2vw,17px) "Press Start 2P",monospace; text-decoration:none; text-shadow:3px 3px #493778; }
     .back { color:var(--muted); text-decoration:none; font-size:13px; border:1px solid var(--line); border-radius:7px; padding:10px 13px; background:var(--panel); }
+    .top-actions { display:flex; align-items:center; gap:9px; }
+    .account-link { color:#d8c9ef; text-decoration:none; font-size:12px; border:1px solid #51416f; border-radius:7px; padding:10px 13px; background:#211b32; }
+    .account-link:hover { border-color:var(--purple); color:white; }
     .back:hover { color:white; border-color:var(--purple); }
     .eyebrow { color:var(--gold); font:10px/1.8 "Press Start 2P",monospace; }
     h1 { margin:17px 0 12px; font:clamp(19px,4vw,31px)/1.6 "Press Start 2P",monospace; text-shadow:4px 4px #493778; }
@@ -59,7 +62,7 @@
   <main class="shell">
     <header class="top">
       <a class="brand" href="/MainMenu/">SPKGrader</a>
-      <a class="back" href="/MainMenu/">← Change Mode</a>
+      <div class="top-actions"><a class="account-link" href="/Login/">Account</a><a class="back" href="/MainMenu/">← Change Mode</a></div>
     </header>
     <section>
       <div class="eyebrow" id="eyebrow">YOUR CODING JOURNEY</div>
