@@ -1,5 +1,5 @@
 {
-  "name": "spkgrader",
+  "name": "gppgrader",
   "private": true,
   "type": "module",
   "engines": { "node": ">=20" },
