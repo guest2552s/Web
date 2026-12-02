@@ -278,7 +278,7 @@
         });
 
         require(['vs/editor/editor.main'], function () {
-            monaco.editor.defineTheme('spk-dark', {
+            monaco.editor.defineTheme('gpp-dark', {
                 base: 'vs-dark',
                 inherit: true,
                 rules: [
@@ -304,7 +304,7 @@
             editor = monaco.editor.create(document.getElementById('edit'), {
                 value: '#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    \n    return 0;\n}',
                 language: 'cpp',
-                theme: 'spk-dark',
+                theme: 'gpp-dark',
                 automaticLayout: true,
                 fontSize: 15,
                 minimap: { enabled: false },
