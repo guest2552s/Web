@@ -83,7 +83,7 @@
         <h2 style="margin:0">ADMIN CONSOLE</h2>
         <span class="status">● Authenticated session</span>
       </div>
-      <button class="admin-action" id="addProblemButton" type="button">＋ ADD CASUAL PROBLEM</button>
+      <div style="display:flex;flex-wrap:wrap;gap:9px"><button class="admin-action" id="addProblemButton" type="button">＋ ADD CASUAL PROBLEM</button><button class="secondary-action" id="migrateProblemsButton" type="button">MIGRATE OLD MONGODB PROBLEMS</button></div><p class="status" id="migrationMessage" role="status"></p>
       <form class="problem-form hidden" id="problemForm">
         <label>Problem title<input name="title" maxlength="100" required placeholder="e.g. Array Rotation"></label>
         <label>Short description<textarea name="description" maxlength="1200" placeholder="What should the solver do?"></textarea></label>
@@ -103,7 +103,7 @@
       </form>
       <h2 style="margin:18px 0 8px">SAVED CASUAL PROBLEMS</h2>
       <div class="problem-list" id="problemList" aria-live="polite"></div>
-      <p class="footnote">Statements and test cases are stored in MongoDB. Test cases are sent only to this admin form and are never included in the public problem list.</p>
+      <p class="footnote">Statements and private test cases are stored in the private GPPGrader-Problem-Database GitHub repository. Test cases are sent only to this admin form and are never included in the public problem list.</p>
     </section>
   </main>
 
@@ -245,6 +245,22 @@
         problemMessage.textContent = error.message || "Could not delete this problem.";
       }
     }
+
+    document.getElementById("migrateProblemsButton").addEventListener("click", async () => {
+      const message = document.getElementById("migrationMessage");
+      if (!window.confirm("Copy all existing Casual Problems from MongoDB into the private GitHub repository? MongoDB originals will remain untouched.")) return;
+      const button = document.getElementById("migrateProblemsButton");
+      button.disabled = true; message.textContent = "Migrating existing problems...";
+      try {
+        const response = await fetch("/api/problems/migrate", { method:"POST", credentials:"same-origin" });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Migration failed.");
+        message.textContent = data.message + " Total: " + data.total + "; skipped: " + data.skipped + ".";
+        await loadProblems();
+      } catch (error) {
+        message.textContent = error.message || "Migration failed.";
+      } finally { button.disabled = false; }
+    });
 
     document.getElementById("addProblemButton").addEventListener("click", () => {
       if (problemForm.classList.contains("hidden")) startNewProblem();
