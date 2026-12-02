@@ -44,7 +44,18 @@
     .problem-form input, .problem-form textarea { display:block; margin-top:7px; font:14px Arial,sans-serif; }
     .problem-form textarea { width:100%; min-height:90px; padding:12px; border:1px solid #62517f; border-radius:7px; background:#100d19; color:var(--ink); resize:vertical; }
     .problem-list { display:grid; gap:8px; margin-top:14px; }
-    .problem-row { padding:12px; border:1px solid #493c60; border-radius:7px; color:#d8c9ef; font-size:13px; }
+    .problem-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px; border:1px solid #493c60; border-radius:7px; color:#d8c9ef; font-size:13px; }
+    .problem-info { min-width:0; overflow-wrap:anywhere; line-height:1.6; }
+    .problem-actions { display:flex; flex-wrap:wrap; gap:7px; flex-shrink:0; }
+    .problem-actions button, .secondary-action { padding:8px 10px; font:9px Arial,sans-serif; }
+    .danger-action { border-color:#9b555d; background:#3a2028; }
+    .test-case-editor { padding:13px; border:1px solid #493c60; border-radius:8px; background:#171326; }
+    .test-case-editor + .test-case-editor { margin-top:9px; }
+    .test-case-top { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:9px; color:#d6b779; font-size:12px; }
+    .test-case-editor textarea { margin:7px 0 10px !important; }
+    .form-actions { display:flex; flex-wrap:wrap; gap:9px; }
+    .form-actions button { flex:1; min-width:130px; }
+    @media(max-width:520px) { .problem-row { align-items:flex-start; flex-direction:column; }.problem-actions { width:100%; }.problem-actions button { flex:1; } }
     .status { color:#b9add1; font-size:12px; }
     .hidden { display:none !important; }
     .footnote { margin:18px 0 0; color:#82778f; font-size:11px; line-height:1.6; text-align:center; }
@@ -76,11 +87,18 @@
       <form class="problem-form hidden" id="problemForm">
         <label>Problem title<input name="title" maxlength="100" required placeholder="e.g. Array Rotation"></label>
         <label>Short description<textarea name="description" maxlength="1200" placeholder="What should the solver do?"></textarea></label>
-        <label>PDF statement<input name="statement" type="file" accept="application/pdf,.pdf" required></label>
-        <label>Test case input<textarea name="input" maxlength="20000" required placeholder="Input used to test a solution"></textarea></label>
-        <label>Expected output<textarea name="expectedOutput" maxlength="20000" required placeholder="Expected output for the test case"></textarea></label>
+        <input type="hidden" name="id" id="problemId">
+        <label>PDF statement (required for new problems; optional when editing)<input name="statement" type="file" accept="application/pdf,.pdf"></label>
+        <div>
+          <label>Test cases (up to 30)</label>
+          <div id="testCaseFields"></div>
+          <button class="secondary-action" id="addTestCaseButton" type="button">＋ ADD TEST CASE</button>
+        </div>
         <label>Tags (comma separated)<input name="tags" maxlength="400" placeholder="DP, Graph, POSN 1"></label>
-        <button id="saveProblemButton" type="submit">SAVE PROBLEM</button>
+        <div class="form-actions">
+          <button id="saveProblemButton" type="submit">SAVE PROBLEM</button>
+          <button class="secondary-action" id="cancelProblemButton" type="button">CANCEL</button>
+        </div>
         <p class="message" id="problemMessage" role="status"></p>
       </form>
       <h2 style="margin:18px 0 8px">SAVED CASUAL PROBLEMS</h2>
@@ -100,6 +118,66 @@
     const problemList = document.getElementById("problemList");
     const problemMessage = document.getElementById("problemMessage");
     const saveProblemButton = document.getElementById("saveProblemButton");
+    const testCaseFields = document.getElementById("testCaseFields");
+    const problemIdInput = document.getElementById("problemId");
+    const statementInput = problemForm.querySelector('input[name="statement"]');
+
+    function addTestCase(input = "", expectedOutput = "") {
+      if (testCaseFields.children.length >= 30) {
+        problemMessage.textContent = "A problem can have at most 30 test cases.";
+        return;
+      }
+      const wrapper = document.createElement("div");
+      wrapper.className = "test-case-editor";
+      const heading = document.createElement("div");
+      heading.className = "test-case-top";
+      const title = document.createElement("strong");
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "danger-action";
+      remove.textContent = "REMOVE";
+      remove.addEventListener("click", () => { wrapper.remove(); renumberTestCases(); });
+      heading.append(title, remove);
+      const inputLabel = document.createElement("label");
+      inputLabel.textContent = "Input";
+      const inputArea = document.createElement("textarea");
+      inputArea.name = "testInput"; inputArea.maxLength = 20000; inputArea.required = true;
+      inputArea.placeholder = "Input used to test a solution"; inputArea.value = input;
+      inputLabel.appendChild(inputArea);
+      const outputLabel = document.createElement("label");
+      outputLabel.textContent = "Expected output";
+      const outputArea = document.createElement("textarea");
+      outputArea.name = "testOutput"; outputArea.maxLength = 20000; outputArea.required = true;
+      outputArea.placeholder = "Expected output"; outputArea.value = expectedOutput;
+      outputLabel.appendChild(outputArea);
+      wrapper.append(heading, inputLabel, outputLabel);
+      testCaseFields.appendChild(wrapper);
+      renumberTestCases();
+    }
+
+    function renumberTestCases() {
+      [...testCaseFields.children].forEach((wrapper, index) => {
+        wrapper.querySelector("strong").textContent = "TEST CASE " + (index + 1);
+        wrapper.querySelector("button").disabled = testCaseFields.children.length === 1;
+      });
+    }
+
+    function resetProblemForm() {
+      problemForm.reset();
+      problemIdInput.value = "";
+      statementInput.required = true;
+      document.getElementById("saveProblemButton").textContent = "SAVE PROBLEM";
+      testCaseFields.replaceChildren();
+      addTestCase();
+      problemMessage.textContent = "";
+      problemMessage.style.color = "";
+    }
+
+    function startNewProblem() {
+      resetProblemForm();
+      problemForm.classList.remove("hidden");
+      problemForm.querySelector('input[name="title"]').focus();
+    }
 
     function showConsole() {
       loginPanel.classList.add("hidden");
@@ -115,26 +193,80 @@
         problemList.replaceChildren();
         for (const problem of data.problems) {
           const row = document.createElement("div"); row.className = "problem-row";
-          row.textContent = problem.title + (problem.tags.length ? " · " + problem.tags.join(", ") : "");
-          problemList.appendChild(row);
+          const info = document.createElement("div"); info.className = "problem-info";
+          info.textContent = problem.title + (problem.tags.length ? " · " + problem.tags.join(", ") : "") +
+            " · " + ((problem.tests || []).length || "Legacy") + " test case(s)";
+          const actions = document.createElement("div"); actions.className = "problem-actions";
+          const edit = document.createElement("button"); edit.type = "button"; edit.textContent = "EDIT";
+          edit.addEventListener("click", () => editProblem(problem.id));
+          const remove = document.createElement("button"); remove.type = "button"; remove.className = "danger-action"; remove.textContent = "DELETE";
+          remove.addEventListener("click", () => deleteProblem(problem.id, problem.title));
+          actions.append(edit, remove); row.append(info, actions); problemList.appendChild(row);
         }
         if (!data.problems.length) problemList.textContent = "No problems have been added yet.";
       } catch (error) { problemList.textContent = error.message || "Could not load problems."; }
     }
 
+    async function editProblem(id) {
+      try {
+        const response = await fetch("/api/problems?id=" + encodeURIComponent(id), { credentials:"same-origin", cache:"no-store" });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Could not load this problem.");
+        const problem = data.problem;
+        resetProblemForm();
+        problemIdInput.value = problem.id;
+        problemForm.querySelector('input[name="title"]').value = problem.title;
+        problemForm.querySelector('textarea[name="description"]').value = problem.description || "";
+        problemForm.querySelector('input[name="tags"]').value = (problem.tags || []).join(", ");
+        statementInput.required = false;
+        testCaseFields.replaceChildren();
+        for (const test of (problem.tests || [])) addTestCase(test.input || "", test.expectedOutput || "");
+        if (!testCaseFields.children.length) addTestCase();
+        document.getElementById("saveProblemButton").textContent = "UPDATE PROBLEM";
+        problemMessage.textContent = "Editing: " + problem.title + ". Leave PDF empty to keep the current statement.";
+        problemMessage.style.color = "#d6b779";
+        problemForm.classList.remove("hidden");
+        problemForm.querySelector('input[name="title"]').focus();
+        problemForm.scrollIntoView({ behavior:"smooth", block:"start" });
+      } catch (error) { problemMessage.textContent = error.message || "Could not edit this problem."; }
+    }
+
+    async function deleteProblem(id, title) {
+      if (!window.confirm('Delete "' + title + '"? This cannot be undone.')) return;
+      try {
+        const response = await fetch("/api/problems?id=" + encodeURIComponent(id), { method:"DELETE", credentials:"same-origin" });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Could not delete this problem.");
+        await loadProblems();
+        problemMessage.style.color = "#91b68a";
+        problemMessage.textContent = "Problem deleted.";
+      } catch (error) {
+        problemMessage.style.color = "#e6a7a7";
+        problemMessage.textContent = error.message || "Could not delete this problem.";
+      }
+    }
+
     document.getElementById("addProblemButton").addEventListener("click", () => {
-      problemForm.classList.toggle("hidden");
-      if (!problemForm.classList.contains("hidden")) problemForm.querySelector("input[name=title]").focus();
+      if (problemForm.classList.contains("hidden")) startNewProblem();
+      else problemForm.classList.add("hidden");
+    });
+    document.getElementById("addTestCaseButton").addEventListener("click", () => addTestCase());
+    document.getElementById("cancelProblemButton").addEventListener("click", () => {
+      problemForm.classList.add("hidden");
+      resetProblemForm();
     });
 
     problemForm.addEventListener("submit", async (event) => {
       event.preventDefault(); problemMessage.textContent = ""; saveProblemButton.disabled = true;
       const data = new FormData(problemForm);
       try {
-        const response = await fetch("/api/problems", { method:"POST", credentials:"same-origin", body:data });
+        const editing = Boolean(problemIdInput.value);
+        const response = await fetch("/api/problems", { method:editing ? "PUT" : "POST", credentials:"same-origin", body:data });
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || "Could not save the problem.");
-        problemForm.reset(); problemMessage.style.color = "#91b68a"; problemMessage.textContent = "Problem saved.";
+        problemForm.classList.add("hidden");
+        resetProblemForm();
+        problemMessage.style.color = "#91b68a"; problemMessage.textContent = editing ? "Problem updated." : "Problem saved.";
         await loadProblems();
       } catch (error) { problemMessage.style.color = "#e6a7a7"; problemMessage.textContent = error.message || "Could not save the problem."; }
       finally { saveProblemButton.disabled = false; }
@@ -173,6 +305,7 @@
       }
     });
 
+    resetProblemForm();
     checkSession();
   </script>
 </body>
