@@ -8,7 +8,8 @@ export async function GET(request) {
       return json({ error: "Log in to view this statement." }, 401, { "Cache-Control": "no-store" });
     }
     const id = new URL(request.url).searchParams.get("id");
-    const problem = await getStoredProblem(id || "");
+    if (!id || !/^[a-zA-Z0-9_-]{1,80}$/.test(id)) return json({ error: "Problem was not found." }, 404);
+    const problem = await getStoredProblem(id);
     if (!problem) return json({ error: "Problem was not found." }, 404);
     const statement = await getStoredStatement(id);
     if (!statement?.bytes) return json({ error: "Problem statement was not found." }, 404);
