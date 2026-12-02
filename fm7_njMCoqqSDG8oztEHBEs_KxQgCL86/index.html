@@ -141,13 +141,13 @@
       const inputLabel = document.createElement("label");
       inputLabel.textContent = "Input";
       const inputArea = document.createElement("textarea");
-      inputArea.name = "testInput"; inputArea.maxLength = 20000; inputArea.required = true;
+      inputArea.name = "testInput"; inputArea.maxLength = 20000;
       inputArea.placeholder = "Input used to test a solution"; inputArea.value = input;
       inputLabel.appendChild(inputArea);
       const outputLabel = document.createElement("label");
       outputLabel.textContent = "Expected output";
       const outputArea = document.createElement("textarea");
-      outputArea.name = "testOutput"; outputArea.maxLength = 20000; outputArea.required = true;
+      outputArea.name = "testOutput"; outputArea.maxLength = 20000;
       outputArea.placeholder = "Expected output"; outputArea.value = expectedOutput;
       outputLabel.appendChild(outputArea);
       wrapper.append(heading, inputLabel, outputLabel);
@@ -264,7 +264,6 @@
         const response = await fetch("/api/problems", { method:editing ? "PUT" : "POST", credentials:"same-origin", body:data });
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || "Could not save the problem.");
-        problemForm.classList.add("hidden");
         resetProblemForm();
         problemMessage.style.color = "#91b68a"; problemMessage.textContent = editing ? "Problem updated." : "Problem saved.";
         await loadProblems();
