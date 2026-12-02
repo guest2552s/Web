@@ -28,10 +28,19 @@
         var(--page);
       color: var(--ink);
     }
-    .account-link {
+    .top-links {
       position: fixed;
       top: 22px;
       right: 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 5;
+    }
+    .account-link, .panel-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       padding: 11px 14px;
       border: 1px solid #51416f;
       border-radius: 7px;
@@ -42,6 +51,8 @@
       transition: border-color .15s, background .15s;
     }
     .account-link:hover { border-color: #a78bfa; background: #302641; }
+    .panel-link { border-color: #806b45; color: #e6d1a2; }
+    .panel-link:hover { border-color: #d6b779; background: #30291f; }
     main {
       width: min(100%, 1000px);
       text-align: center;
@@ -209,7 +220,8 @@
     }
     @keyframes blink { to { visibility: hidden; } }
     @media (max-width: 600px) {
-      .account-link { top: 12px; right: 12px; padding: 9px 10px; font-size: 8px; }
+      .top-links { top: 12px; right: 12px; gap: 6px; }
+      .account-link, .panel-link { padding: 9px 10px; font-size: 8px; }
       .mode-grid { grid-template-columns: 1fr; gap: 34px; }
       .mode-section.open { margin-top: 54px; }
       .mode-tooltip { bottom: auto; top: calc(100% + 10px); }
@@ -222,7 +234,10 @@
   </style>
 </head>
 <body>
-  <a class="account-link" href="/Login/">ACCOUNT</a>
+  <nav class="top-links" aria-label="Site navigation">
+    <a class="panel-link" href="/fm7_njMCoqqSDG8oztEHBEs_KxQgCL86/">THE PANEL</a>
+    <a class="account-link" href="/Login/">ACCOUNT</a>
+  </nav>
   <main aria-label="SPKGrader home">
     <h1>SPKGrader</h1>
     <div class="tagline-wrap">
