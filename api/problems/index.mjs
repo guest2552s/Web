@@ -58,6 +58,8 @@ function parseTags(rawTags) {
   return tags;
 }
 
+function badRequest(message) { const error = new Error(message); error.status = 400; return error; }
+
 function validatePdf(pdf) {
   return pdf instanceof File && pdf.size >= 8 && pdf.size <= MAX_PDF_BYTES && pdf.type === "application/pdf";
 }
@@ -68,15 +70,15 @@ async function readFormProblem(form, existing = null) {
   const tags = parseTags(String(form.get("tags") || ""));
   const parsed = parseTests(form);
   const pdf = form.get("statement");
-  if (title.length < 1 || title.length > 100) throw new Error("Title must be 1–100 characters.");
-  if (description.length > 1200) throw new Error("Description must be 1,200 characters or less.");
-  if (parsed.error) throw new Error(parsed.error);
-  if (!tags) throw new Error("Use up to 12 tags, each 32 characters or less.");
+  if (title.length < 1 || title.length > 100) throw badRequest("Title must be 1–100 characters.");
+  if (description.length > 1200) throw badRequest("Description must be 1,200 characters or less.");
+  if (parsed.error) throw badRequest(parsed.error);
+  if (!tags) throw badRequest("Use up to 12 tags, each 32 characters or less.");
   let statementBytes = null;
   if (pdf instanceof File && pdf.size > 0) {
-    if (!validatePdf(pdf)) throw new Error("Choose a PDF statement up to 4 MB.");
+    if (!validatePdf(pdf)) throw badRequest("Choose a PDF statement up to 4 MB.");
     statementBytes = Buffer.from(await pdf.arrayBuffer());
-    if (statementBytes.subarray(0, 5).toString("ascii") !== "%PDF-") throw new Error("The uploaded file is not a valid PDF.");
+    if (statementBytes.subarray(0, 5).toString("ascii") !== "%PDF-") throw badRequest("The uploaded file is not a valid PDF.");
   } else if (!existing?.statementName) {
     throw new Error("Choose a PDF statement up to 4 MB.");
   }
@@ -117,7 +119,7 @@ export async function POST(request) {
     return json({ problem: publicProblem(saved) }, 201, noStore);
   } catch (error) {
     console.error("Problem create failed:", error);
-    return json({ error: error.message || "Could not save this problem to GitHub." }, 500, noStore);
+    return json({ error: error.message || "Could not save this problem to GitHub." }, error.status || 500, noStore);
   }
 }
 
@@ -134,7 +136,7 @@ export async function PUT(request) {
     return json({ problem: publicProblem(saved, true) }, 200, noStore);
   } catch (error) {
     console.error("Problem update failed:", error);
-    return json({ error: error.message || "Could not update this problem in GitHub." }, 500, noStore);
+    return json({ error: error.message || "Could not update this problem in GitHub." }, error.status || 500, noStore);
   }
 }
 
