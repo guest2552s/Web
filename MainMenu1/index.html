@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SPKGrader | Game Mode</title>
+  <title>GPPGrader | Game Mode</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -64,7 +64,7 @@
 <body>
   <main class="shell">
     <header class="top">
-      <a class="brand" href="/MainMenu/">SPKGrader</a>
+      <a class="brand" href="/MainMenu/">GPPGrader</a>
       <div class="top-actions"><a class="account-link" href="/Login/">Account</a><a class="back" href="/MainMenu/">← Change Mode</a></div>
     </header>
     <section>
@@ -187,7 +187,7 @@
       <div class="empty" id="noProblems">No problems match your filters. Try another keyword or tag.</div>
       <div class="notice" id="problemLoadMessage">Problems are saved to the site database and will appear here after loading.</div>
     </section>
-    <footer>SPKGrader · Learn by solving. Grow by building.</footer>
+    <footer>GPPGrader · Learn by solving. Grow by building.</footer>
   </main>
   <script>
     const params = new URLSearchParams(window.location.search);
@@ -195,19 +195,19 @@
     const storyView = document.getElementById("storyView");
     const casualView = document.getElementById("casualView");
     if (mode === "story") {
-      document.title = "SPKGrader | Story Mode";
+      document.title = "GPPGrader | Story Mode";
       document.getElementById("eyebrow").textContent = "YOUR LEARNING ADVENTURE";
       document.getElementById("pageTitle").textContent = "STORY MODE";
       document.getElementById("pageIntro").textContent = "Follow the learning path from C++ basics to advanced programming topics.";
       storyView.hidden = false;
     } else if (mode === "casual") {
-      document.title = "SPKGrader | Casual Mode";
+      document.title = "GPPGrader | Casual Mode";
       document.getElementById("eyebrow").textContent = "PICK YOUR NEXT CHALLENGE";
       document.getElementById("pageTitle").textContent = "CASUAL MODE";
       document.getElementById("pageIntro").textContent = "No fixed route. Browse the available problem collection and solve whichever challenge you feel like.";
       casualView.hidden = false;
     } else {
-      document.title = "SPKGrader | Choose a Mode";
+      document.title = "GPPGrader | Choose a Mode";
     }
 
     const lessonSearch = document.getElementById("lessonSearch");
