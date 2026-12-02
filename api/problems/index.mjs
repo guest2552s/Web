@@ -5,6 +5,10 @@ import { isAuthorized } from "../admin/access.mjs";
 const MAX_PDF_BYTES = 4 * 1024 * 1024;
 const noStore = { "Cache-Control": "no-store" };
 
+function isPanelAdmin(request) {
+  try { return isAuthorized(request); } catch { return false; }
+}
+
 function publicProblem(problem, includePrivateTests = false) {
   const result = {
     id: problem._id.toString(), title: problem.title, description: problem.description,
@@ -53,7 +57,7 @@ export async function GET(request) {
     const db = await getDatabase();
     if (id) {
       if (!ObjectId.isValid(id)) return json({ error: "Problem was not found." }, 404, noStore);
-      const admin = isAuthorized(request);
+      const admin = isPanelAdmin(request);
       const projection = { title: 1, description: 1, tags: 1, createdAt: 1 };
       if (admin) projection.tests = 1;
       const problem = await db.collection("casualProblems").findOne({ _id: new ObjectId(id) }, { projection });
