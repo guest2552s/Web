@@ -268,8 +268,8 @@
       for (const problem of matches) {
         const card = document.createElement("article"); card.className = "card";
         const tags = document.createElement("div"); tags.className = "tag"; tags.textContent = problem.tags.length ? problem.tags.join(" · ") : "CASUAL · AVAILABLE";
-        const title = document.createElement("h2"); title.textContent = problem.title;
-        const description = document.createElement("p"); description.textContent = problem.description || "Open the statement to read the problem.";
+        const title = document.createElement("h2"); title.textContent = problem.title; title.dataset.userContent = "true";
+        const description = document.createElement("p"); description.textContent = problem.description || "Open the statement to read the problem."; if (problem.description) description.dataset.userContent = "true";
         const link = document.createElement("a"); link.className = "action"; link.href = "/api/problems/statement?id=" + encodeURIComponent(problem.id); link.target = "_blank"; link.rel = "noopener"; link.textContent = "▤ VIEW STATEMENT (LOG IN)";
         const solve = document.createElement("a"); solve.className = "action"; solve.href = "/Code-Playground/?problem=" + encodeURIComponent(problem.id); solve.textContent = "▶ SOLVE PROBLEM"; solve.style.marginLeft = "8px";
         card.append(tags, title, description, link, solve); problemCards.appendChild(card);
