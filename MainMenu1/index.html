@@ -54,6 +54,30 @@
     .teach-label { margin:0 0 8px; color:#a995c6; font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; }
     .lesson-card ul { display:grid; gap:7px; margin:0; padding-left:19px; color:#c4bad4; font-size:13px; line-height:1.55; }
     .lesson-card li::marker { color:#a78bfa; }
+    .lesson-play{display:inline-flex;align-items:center;justify-content:center;margin-top:16px;padding:10px 14px;border:1px solid #7a659b;border-radius:6px;background:#302641;color:var(--text);font:9px/1.7 "Press Start 2P",monospace;cursor:pointer}
+    .lesson-play:hover{border-color:var(--purple);background:#46365e}
+    #lessonMapView{margin-top:24px}
+    .map-sign{display:flex;align-items:center;justify-content:space-between;gap:16px;width:max-content;max-width:100%;margin:0 auto 32px;padding:15px 22px;border:2px solid #8d78b1;border-radius:9px;background:linear-gradient(145deg,#302641,#1b1628);box-shadow:0 8px 22px #0005}
+    .map-sign h2{margin:0;font-size:clamp(14px,2.5vw,20px)}
+    .map-count{padding:8px 10px;border:1px solid var(--gold);border-radius:6px;color:var(--gold);font:10px "Press Start 2P",monospace;white-space:nowrap}
+    .map-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+    .map-back{padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--text);cursor:pointer}
+    .map-hint{color:var(--muted);font-size:12px}
+    .map-scroll{overflow-x:auto;overscroll-behavior-x:contain;padding:25px 18px 30px;border:1px solid var(--line);border-radius:12px;background:radial-gradient(ellipse at center,#251e37,#100d19 75%);scrollbar-color:#655282 #171326;-webkit-overflow-scrolling:touch}
+    .map-track{position:relative;display:flex;align-items:center;gap:0;width:max-content;min-width:100%;min-height:230px;padding:28px 24px}
+    .map-track:before{position:absolute;top:50%;left:45px;right:45px;height:4px;content:"";background:repeating-linear-gradient(90deg,#655282 0 14px,transparent 14px 22px);transform:translateY(-50%)}
+    .stage-node{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;width:90px;flex:0 0 90px;border:0;background:transparent;color:var(--text);cursor:pointer}
+    .stage-circle{display:grid;place-items:center;width:58px;height:58px;border:2px solid #655282;border-radius:50%;background:#211b32;color:#b9add1;font:12px "Press Start 2P",monospace;box-shadow:0 0 0 5px #171326}
+    .stage-node.unlocked .stage-circle{border-color:var(--green);background:#243528;color:#e5ffe1;box-shadow:0 0 0 5px #171326,0 0 20px #91b68a55}
+    .stage-node.locked{cursor:not-allowed;opacity:.55}
+    .stage-node.locked .stage-circle{background:#171326;border-style:dashed}
+    .stage-name{color:#cfc3df;font-size:11px;text-align:center}
+    .stage-node.unlocked .stage-name{color:#b9d9b1;font-weight:700}
+    .stage-node.boss .stage-circle{width:72px;height:72px;border-color:#b77979;color:#e9b0b0;background:#382126;font-size:10px}
+    .stage-node.special{transform:translateY(-48px)}
+    .stage-node.special .stage-circle{border-color:var(--gold);color:var(--gold)}
+    .stage-node:focus-visible,.lesson-play:focus-visible,.map-back:focus-visible{outline:3px solid var(--purple);outline-offset:4px}
+    .stage-note{margin:15px 0 0;color:var(--muted);font-size:13px;line-height:1.7}
     .empty { display:none; padding:25px; border:1px dashed #51416f; border-radius:9px; color:var(--muted); text-align:center; line-height:1.7; }
     .level[hidden], .lesson-card[hidden] { display:none !important; }
 
@@ -196,7 +220,13 @@
         </section>
       </div>
       <div class="empty" id="noResults">No lessons match your search. Try another keyword, such as <code>array</code>, <code>loop</code>, or <code>function</code>.</div>
-      <div class="notice">This is the current Story Mode curriculum outline. Lesson boxes show the topics each lesson will teach; lesson content and progression features can be connected as they are developed.</div>
+      <div class="notice">Choose a lesson and press PLAY to open its stage map. Stage 1 is currently available; later stages are locked until progression is added.</div>
+      <section id="lessonMapView" hidden aria-live="polite">
+        <div class="map-sign"><h2 id="mapLessonTitle">LESSON</h2><span class="map-count">1/10</span></div>
+        <div class="map-toolbar"><button type="button" class="map-back" id="mapBack">← BACK TO LESSONS</button><span class="map-hint">Swipe or scroll horizontally →</span></div>
+        <div class="map-scroll"><div class="map-track" id="mapTrack"></div></div>
+        <p class="stage-note">Stage 1 is unlocked. Complete it to unlock the next stage.</p>
+      </section>
     </section>
 
     <section id="casualView" hidden>
@@ -214,17 +244,16 @@
     <footer>GPPGrader · Learn by solving. Grow by building.</footer>
   </main>
   <script>
+    const params = new URLSearchParams(window.location.search);
+    const mode = params.get("mode");
     const topBar = document.querySelector(".top");
     let previousScrollY = window.scrollY;
     let scrollTicking = false;
     function updateTopBar() {
       const currentScrollY = window.scrollY;
       const scrollingDown = currentScrollY > previousScrollY;
-      if (mode === "story" && currentScrollY > 100 && scrollingDown) {
-        topBar.classList.add("is-hidden");
-      } else if (!scrollingDown || currentScrollY <= 100) {
-        topBar.classList.remove("is-hidden");
-      }
+      if (mode === "story" && currentScrollY > 100 && scrollingDown) topBar.classList.add("is-hidden");
+      else if (!scrollingDown || currentScrollY <= 100) topBar.classList.remove("is-hidden");
       previousScrollY = currentScrollY;
       scrollTicking = false;
     }
@@ -234,9 +263,6 @@
         scrollTicking = true;
       }
     }, { passive:true });
-
-    const params = new URLSearchParams(window.location.search);
-    const mode = params.get("mode");
     const storyView = document.getElementById("storyView");
     const casualView = document.getElementById("casualView");
     if (mode === "story") {
@@ -254,6 +280,52 @@
     } else {
       document.title = "GPPGrader | Choose a Mode";
     }
+
+    const lessonMapView=document.getElementById("lessonMapView");
+    const lessonListView=document.getElementById("lessonLevels");
+    const mapLessonTitle=document.getElementById("mapLessonTitle");
+    const mapTrack=document.getElementById("mapTrack");
+    const mapBack=document.getElementById("mapBack");
+    [...document.querySelectorAll(".lesson-card")].forEach(card=>{
+      const play=document.createElement("button");
+      play.type="button";play.className="lesson-play";play.textContent="▶ PLAY";
+      play.addEventListener("click",()=>openLessonMap(card));card.appendChild(play);
+    });
+    function openLessonMap(card){
+      const title=card.querySelector("h3")?.textContent.trim()||"LESSON";
+      mapLessonTitle.textContent=title.toUpperCase();mapTrack.replaceChildren();
+      for(let stage=1;stage<=10;stage++){
+        const node=document.createElement("button");
+        node.type="button";node.className="stage-node "+(stage===1?"unlocked":"locked");node.disabled=stage!==1;
+        node.setAttribute("aria-label",stage===1?"Open Stage 1":"Stage "+stage+" locked");
+        const circle=document.createElement("span");circle.className="stage-circle";circle.textContent=stage===1?"1":"🔒";
+        const label=document.createElement("span");label.className="stage-name";label.textContent=stage===1?"Stage 1":"Locked";
+        node.append(circle,label);
+        if(stage===1)node.addEventListener("click",()=>{window.location.href="/Code-Playground/?lesson="+encodeURIComponent(title)+"&stage=1";});
+        mapTrack.appendChild(node);
+        if(stage===5){
+          const special=document.createElement("div");special.className="stage-node special";
+          const badge=document.createElement("span");badge.className="stage-circle";badge.textContent="★";
+          const name=document.createElement("span");name.className="stage-name";name.textContent="Special";
+          special.append(badge,name);mapTrack.appendChild(special);
+        }
+      }
+      const boss=document.createElement("div");boss.className="stage-node boss locked";
+      const bossCircle=document.createElement("span");bossCircle.className="stage-circle";bossCircle.textContent="BOSS";
+      const bossLabel=document.createElement("span");bossLabel.className="stage-name";bossLabel.textContent="Final";
+      boss.append(bossCircle,bossLabel);mapTrack.appendChild(boss);
+      lessonListView.hidden=true;
+      document.querySelector("#storyView > .filter-row").hidden=true;
+      document.querySelector("#storyView > .search-meta").hidden=true;
+      document.querySelector("#storyView > .notice").hidden=true;
+      lessonMapView.hidden=false;window.scrollTo({top:0,behavior:"smooth"});
+    }
+    mapBack.addEventListener("click",()=>{
+      lessonMapView.hidden=true;lessonListView.hidden=false;
+      document.querySelector("#storyView > .filter-row").hidden=false;
+      document.querySelector("#storyView > .search-meta").hidden=false;
+      document.querySelector("#storyView > .notice").hidden=false;
+    });
 
     const lessonSearch = document.getElementById("lessonSearch");
     const storyLevelFilter = document.getElementById("storyLevelFilter");
