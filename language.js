@@ -4,57 +4,96 @@
   const storageKey = "gppgrader-language";
   let lang = "en";
   try { lang = localStorage.getItem(storageKey) === "th" ? "th" : "en"; } catch {}
-  const replacements = Object.entries(translations).filter(([en, th]) => en && th && en !== th).sort((a,b) => b[0].length-a[0].length);
-  const reverseReplacements = Object.entries(reverse).sort((a,b) => b[0].length-a[0].length);
+
+  // Keep the original text/attributes so switching languages never translates
+  // an already-translated string or repeatedly scans it.
+  const originalText = new WeakMap();
+  const originalAttributes = new WeakMap();
+  const sourceKeys = Object.keys(translations).filter(key => key.length >= 3).sort((a,b) => b.length-a.length);
+  const reverseKeys = Object.keys(reverse).filter(key => key.length >= 3).sort((a,b) => b.length-a.length);
+  const escapeRegExp = value => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const sourcePattern = new RegExp(sourceKeys.map(escapeRegExp).join("|"), "g");
+  const reversePattern = new RegExp(reverseKeys.map(escapeRegExp).join("|"), "g");
 
   function convert(value, target) {
     if (!value) return value;
-    const exact = target === "th" ? translations[value.trim()] : reverse[value.trim()];
-    if (exact) return value.replace(value.trim(), exact);
-    let result = value;
-    const pairs = target === "th" ? replacements : reverseReplacements;
-    for (const [source, translated] of pairs) {
-      if (source.length < 10) continue;
-      result = result.split(source).join(translated);
-    }
-    result = result.replace(/^TEST CASE (\d+)$/i, (_, n) => target === "th" ? "กรณีทดสอบ " + n : "TEST CASE " + n);
-    result = result.replace(/^(\d+) lessons?$/i, (_, n) => target === "th" ? n + " บทเรียน" : n + (n === "1" ? " lesson" : " lessons"));
-    result = result.replace(/^(\d+) problems? found$/i, (_, n) => target === "th" ? "พบ " + n + " โจทย์" : n + (n === "1" ? " problem found" : " problems found"));
-    result = result.replace(/^(\d+) lessons? found$/i, (_, n) => target === "th" ? "พบบทเรียน " + n : n + (n === "1" ? " lesson found" : " lessons found"));
+    const trimmed = value.trim();
+    const exact = target === "th" ? translations[trimmed] : reverse[trimmed];
+    if (exact) return value.replace(trimmed, exact);
+    const pattern = target === "th" ? sourcePattern : reversePattern;
+    const dictionary = target === "th" ? translations : reverse;
+    let result = value.replace(pattern, match => dictionary[match] || match);
+    result = result.replace(/^TEST CASE (\\d+)$/i, (_, n) => target === "th" ? "กรณีทดสอบ " + n : "TEST CASE " + n);
+    result = result.replace(/^(\\d+) lessons?$/i, (_, n) => target === "th" ? n + " บทเรียน" : n + (n === "1" ? " lesson" : " lessons"));
+    result = result.replace(/^(\\d+) problems? found$/i, (_, n) => target === "th" ? "พบ " + n + " โจทย์" : n + (n === "1" ? " problem found" : " problems found"));
+    result = result.replace(/^(\\d+) lessons? found$/i, (_, n) => target === "th" ? "พบบทเรียน " + n : n + (n === "1" ? " lesson found" : " lessons found"));
     return result;
   }
 
-  function translateNode(node) {
+  function shouldSkip(element) {
+    return !element || element.closest("script,style,textarea,input,select,option,code,pre,[contenteditable=true],[data-user-content],#tagline,#gpp-language-toggle,#problemTitle,#problemDescription,.problem-info,.terminal,#terminal");
+  }
+
+  function translateTextNode(node) {
     if (!node || node.nodeType !== Node.TEXT_NODE || !node.nodeValue.trim()) return;
     const parent = node.parentElement;
-    if (!parent || parent.closest("script,style,textarea,input,select,option,code,pre,[contenteditable=true],[data-user-content],#problemTitle,#problemDescription,.problem-info,.terminal,#terminal")) return;
-    const next = convert(node.nodeValue, lang);
-    if (next !== node.nodeValue) node.nodeValue = next;
+    if (!parent || shouldSkip(parent)) return;
+    if (!originalText.has(node)) originalText.set(node, node.nodeValue);
+    const source = originalText.get(node);
+    const next = convert(source, lang);
+    if (node.nodeValue !== next) node.nodeValue = next;
   }
+
   function translateElement(element) {
-    if (!(element instanceof Element) || element.id === "gpp-language-toggle") return;
-    for (const attr of ["placeholder","title","aria-label"]) {
-      if (element.hasAttribute(attr)) {
-        const next = convert(element.getAttribute(attr), lang);
-        if (next !== element.getAttribute(attr)) element.setAttribute(attr, next);
-      }
+    if (!(element instanceof Element) || element.id === "gpp-language-toggle" || shouldSkip(element)) return;
+    let saved = originalAttributes.get(element);
+    if (!saved) { saved = Object.create(null); originalAttributes.set(element, saved); }
+    for (const attr of ["placeholder", "title", "aria-label"]) {
+      if (!element.hasAttribute(attr)) continue;
+      if (!(attr in saved)) saved[attr] = element.getAttribute(attr);
+      const next = convert(saved[attr], lang);
+      if (element.getAttribute(attr) !== next) element.setAttribute(attr, next);
     }
-    if (element.matches("input[type=button],input[type=submit]") && element.value) element.value = convert(element.value, lang);
-    element.childNodes.forEach(translateNode);
+    if (element.matches("input[type=button],input[type=submit]") && element.value) {
+      if (!("value" in saved)) saved.value = element.value;
+      const next = convert(saved.value, lang);
+      if (element.value !== next) element.value = next;
+    }
   }
+
+  function translateSubtree(root) {
+    if (!root) return;
+    if (root.nodeType === Node.TEXT_NODE) { translateTextNode(root); return; }
+    if (root.nodeType !== Node.ELEMENT_NODE && root !== document) return;
+    const scope = root === document ? document.body : root;
+    if (!scope || (scope instanceof Element && shouldSkip(scope))) return;
+    if (scope instanceof Element) translateElement(scope);
+    const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) translateTextNode(node);
+    if (scope.querySelectorAll) scope.querySelectorAll("*").forEach(translateElement);
+  }
+
+  function updateToggle(button) {
+    if (!button) return;
+    button.textContent = lang === "en" ? "ไทย" : "EN";
+    button.setAttribute("aria-label", lang === "en" ? "เปลี่ยนภาษาเป็นภาษาไทย" : "Switch language to English");
+    button.setAttribute("aria-pressed", String(lang === "th"));
+    button.title = lang === "en" ? "Switch to Thai" : "เปลี่ยนเป็นภาษาอังกฤษ";
+  }
+
   function apply() {
-    document.documentElement.lang = lang === "th" ? "th" : "en";
-    if (document.title) document.title = convert(document.title, lang);
-    document.body.childNodes.forEach(translateNode);
-    document.body.querySelectorAll("*").forEach(el => translateElement(el));
-    const button = document.getElementById("gpp-language-toggle");
-    if (button) {
-      button.textContent = lang === "en" ? "ไทย" : "EN";
-      button.setAttribute("aria-label", lang === "en" ? "เปลี่ยนภาษาเป็นภาษาไทย" : "Switch language to English");
-      button.setAttribute("aria-pressed", String(lang === "th"));
-      button.title = lang === "en" ? "Switch to Thai" : "เปลี่ยนเป็นภาษาอังกฤษ";
+    document.documentElement.lang = lang;
+    if (document.title) {
+      if (!document.documentElement.dataset.gppOriginalTitle) {
+        document.documentElement.dataset.gppOriginalTitle = document.title;
+      }
+      document.title = convert(document.documentElement.dataset.gppOriginalTitle, lang);
     }
+    translateSubtree(document);
+    updateToggle(document.getElementById("gpp-language-toggle"));
   }
+
   function init() {
     const style = document.createElement("style");
     style.textContent = "#gpp-language-toggle{position:fixed;right:18px;bottom:18px;z-index:99999;min-width:56px;padding:11px 14px;border:1px solid #a78bfa;border-radius:999px;background:#211b32;color:#f4efff;box-shadow:0 6px 20px #0008;font:700 14px Arial,'Noto Sans Thai',sans-serif;cursor:pointer}#gpp-language-toggle:hover{background:#392b58}#gpp-language-toggle:focus-visible{outline:3px solid #d6b779;outline-offset:3px}";
@@ -69,26 +108,36 @@
     });
     document.body.appendChild(button);
     apply();
+
+    // Watch only newly inserted content. Watching text/attribute changes caused
+    // a feedback loop and expensive whole-page rescans on dynamic pages.
+    const pending = new Set();
+    let scheduled = false;
     const observer = new MutationObserver(records => {
       for (const record of records) {
-        if (record.type === "characterData") translateNode(record.target);
-        else {
-          record.addedNodes && record.addedNodes.forEach(node => {
-            if (node.nodeType === Node.TEXT_NODE) translateNode(node);
-            else if (node.nodeType === Node.ELEMENT_NODE) {
-              translateElement(node);
-              node.querySelectorAll("*").forEach(translateElement);
-            }
-          });
-          if (record.type === "attributes") translateElement(record.target);
+        for (const node of record.addedNodes) {
+          if (node.nodeType === Node.ELEMENT_NODE || node.nodeType === Node.TEXT_NODE) pending.add(node);
         }
       }
+      if (scheduled || !pending.size) return;
+      scheduled = true;
+      queueMicrotask(() => {
+        scheduled = false;
+        const nodes = [...pending];
+        pending.clear();
+        const roots = nodes.filter(node => !nodes.some(other => other !== node && other.nodeType === Node.ELEMENT_NODE && other.contains && other.contains(node)));
+        roots.forEach(translateSubtree);
+      });
     });
-    observer.observe(document.body, {subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:["placeholder","title","aria-label","value"]});
+    observer.observe(document.body, {subtree:true, childList:true});
     window.addEventListener("storage", event => {
-      if (event.key === storageKey) { lang = event.newValue === "th" ? "th" : "en"; apply(); }
+      if (event.key === storageKey) {
+        lang = event.newValue === "th" ? "th" : "en";
+        apply();
+      }
     });
   }
+
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, {once:true});
   else init();
 })();
