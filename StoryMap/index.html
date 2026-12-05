@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GPPGrader | Lesson Map</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:dark;--bg:#0b0912;--panel:#171326;--panel2:#211b32;--line:#39314d;--text:#f4efff;--muted:#b9add1;--purple:#a78bfa;--gold:#d6b779;--green:#91b68a}
+    *{box-sizing:border-box}
+    body{min-height:100vh;margin:0;padding:22px;color:var(--text);font-family:Arial,"Noto Sans Thai",sans-serif;background:radial-gradient(ellipse at 50% 0%,#292044 0%,#171226 38%,transparent 75%),var(--bg)}
+    .shell{width:min(1100px,100%);margin:0 auto}
+    header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-bottom:2px solid var(--green);background:#0b0912ed;backdrop-filter:blur(12px)}
+    .brand{color:var(--text);font:clamp(10px,2vw,15px) "Press Start 2P",monospace;text-decoration:none;text-shadow:3px 3px #493778}
+    .profile{display:grid;place-items:center;width:38px;height:38px;border:1px solid #b9add1;border-radius:50%;background:var(--panel2);color:white;text-decoration:none;font-weight:bold}
+    .back{display:inline-flex;margin-top:27px;padding:10px 13px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--text);text-decoration:none;font-size:13px}
+    .back:hover{border-color:var(--purple)}
+    .sign{display:flex;align-items:center;justify-content:space-between;gap:18px;width:max-content;max-width:100%;margin:36px auto 30px;padding:18px 22px;border:2px solid #8d78b1;border-radius:9px;background:linear-gradient(145deg,#302641,#1b1628);box-shadow:0 8px 22px #0005}
+    .sign h1{margin:0;font:clamp(12px,2.7vw,19px)/1.6 "Press Start 2P",monospace;overflow-wrap:anywhere}
+    .count{padding:9px 11px;border:1px solid var(--gold);border-radius:6px;color:var(--gold);font:10px "Press Start 2P",monospace;white-space:nowrap}
+    .instructions{margin:0 0 13px;color:var(--muted);font-size:13px;line-height:1.7;text-align:center}
+    .map-scroll{overflow-x:auto;overscroll-behavior-x:contain;padding:35px 20px 40px;border:1px solid var(--line);border-radius:12px;background:radial-gradient(ellipse at center,#251e37,#100d19 75%);scrollbar-color:#655282 #171326;-webkit-overflow-scrolling:touch}
+    .track{position:relative;display:flex;align-items:center;gap:0;width:max-content;min-width:100%;min-height:260px;padding:30px 25px}
+    .track:before{position:absolute;top:50%;left:70px;right:70px;height:4px;content:"";background:repeating-linear-gradient(90deg,#655282 0 14px,transparent 14px 22px);transform:translateY(-50%)}
+    .node{position:relative;z-index:1;display:flex;flex:0 0 100px;flex-direction:column;align-items:center;justify-content:center;gap:10px;border:0;background:transparent;color:var(--text);text-align:center}
+    button.node{cursor:pointer}
+    .circle{display:grid;place-items:center;width:62px;height:62px;border:2px solid #655282;border-radius:50%;background:#211b32;color:#b9add1;font:12px "Press Start 2P",monospace;box-shadow:0 0 0 5px #171326}
+    .node.unlocked .circle{border-color:var(--green);background:#243528;color:#e5ffe1;box-shadow:0 0 0 5px #171326,0 0 20px #91b68a55}
+    .node.locked{cursor:not-allowed;opacity:.55}
+    .node.locked .circle{background:#171326;border-style:dashed}
+    .node-name{max-width:95px;color:#cfc3df;font-size:11px;line-height:1.4}
+    .node.unlocked .node-name{color:#b9d9b1;font-weight:700}
+    .node.special{transform:translateY(-55px)}
+    .node.special .circle{border-color:var(--gold);color:var(--gold)}
+    .node.boss .circle{width:76px;height:76px;border-color:#b77979;background:#382126;color:#e9b0b0;font-size:10px}
+    .footnote{margin:17px 0 0;color:var(--muted);font-size:12px;line-height:1.7;text-align:center}
+    button:focus-visible,a:focus-visible{outline:3px solid var(--purple);outline-offset:4px}
+    @media(max-width:600px){body{padding:15px}.sign{margin-top:27px;padding:14px}.map-scroll{padding:25px 12px 30px}.track{min-height:230px}.node{flex-basis:86px}.circle{width:54px;height:54px}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <a class="brand" href="/Home/">GPPGrader</a>
+      <a class="profile" href="/Login/" aria-label="Profile" title="Profile">P</a>
+    </header>
+    <a class="back" href="/MainMenu1/?mode=story">← BACK TO STORY</a>
+    <section class="sign" aria-label="Lesson progress">
+      <h1 id="lessonTitle">LESSON</h1>
+      <span class="count">1/10</span>
+    </section>
+    <p class="instructions">Choose an unlocked stage. Swipe left or right to explore the path.</p>
+    <section class="map-scroll" aria-label="Horizontal stage path">
+      <div class="track" id="stageTrack"></div>
+    </section>
+    <p class="footnote">Stage 1 is available now. Complete stages to unlock the next part of your journey.</p>
+  </main>
+  <script>
+    const params=new URLSearchParams(location.search);
+    const lesson=params.get("lesson")||"Lesson";
+    document.title="GPPGrader | "+lesson;
+    document.getElementById("lessonTitle").textContent=lesson.toUpperCase();
+    const track=document.getElementById("stageTrack");
+    for(let stage=1;stage<=10;stage++){
+      const node=document.createElement(stage===1?"button":"div");
+      node.className="node "+(stage===1?"unlocked":"locked");
+      if(stage===1){
+        node.type="button";
+        node.setAttribute("aria-label","Open Stage 1");
+        node.addEventListener("click",()=>{
+          location.href="/Code-Playground/?lesson="+encodeURIComponent(lesson)+"&stage=1";
+        });
+      }else{
+        node.setAttribute("aria-label","Stage "+stage+" locked");
+      }
+      const circle=document.createElement("span");
+      circle.className="circle";
+      circle.textContent=stage===1?"1":"🔒";
+      const label=document.createElement("span");
+      label.className="node-name";
+      label.textContent=stage===1?"Stage 1":"Locked";
+      node.append(circle,label);
+      track.appendChild(node);
+      if(stage===5){
+        const special=document.createElement("div");
+        special.className="node special";
+        const star=document.createElement("span");
+        star.className="circle";star.textContent="★";
+        const name=document.createElement("span");
+        name.className="node-name";name.textContent="Special";
+        special.append(star,name);track.appendChild(special);
+      }
+    }
+    const boss=document.createElement("div");
+    boss.className="node boss locked";
+    const bossCircle=document.createElement("span");
+    bossCircle.className="circle";bossCircle.textContent="BOSS";
+    const bossName=document.createElement("span");
+    bossName.className="node-name";bossName.textContent="Final stage";
+    boss.append(bossCircle,bossName);track.appendChild(boss);
+  </script>
+  <script src="/language.js"></script>
+</body>
+</html>
