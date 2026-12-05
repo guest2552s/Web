@@ -12,7 +12,14 @@
     * { box-sizing:border-box; }
     body { min-height:100vh; margin:0; padding:26px; color:var(--text); font-family:Arial,"Noto Sans Thai",sans-serif; background:radial-gradient(ellipse at 50% 0%,#292044 0%,#171226 38%,transparent 75%),var(--bg); }
     .shell { width:min(1100px,100%); margin:0 auto; }
-    .top { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:44px; }
+    .top { position:sticky; top:0; z-index:100; display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:44px; padding:15px 0 13px; background:rgba(11,9,18,.94); border-bottom:2px solid var(--green); backdrop-filter:blur(12px); transition:transform .22s ease, opacity .22s ease; }
+    .top.is-hidden { transform:translateY(calc(-100% - 28px)); opacity:0; pointer-events:none; }
+    .top-actions { display:flex; align-items:center; gap:12px; }
+    .home-link { display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px; border:1px solid var(--green); border-radius:8px; color:#e8f3e5; background:#1b241d; text-decoration:none; font-size:20px; }
+    .home-link:hover { background:#29392b; border-color:#b5d6ac; }
+    .account-link { display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px; padding:0; border:1px solid #b9add1; border-radius:50%; color:#f4efff; background:#211b32; text-decoration:none; font-size:16px; font-weight:700; }
+    .account-link:hover { border-color:var(--purple); color:white; }
+    .back { display:none; }
     .brand { color:var(--text); font:clamp(12px,2vw,17px) "Press Start 2P",monospace; text-decoration:none; text-shadow:3px 3px #493778; }
     .back { color:var(--muted); text-decoration:none; font-size:13px; border:1px solid var(--line); border-radius:7px; padding:10px 13px; background:var(--panel); }
     .top-actions { display:flex; align-items:center; gap:9px; }
@@ -83,7 +90,7 @@
   <main class="shell">
     <header class="top">
       <a class="brand" href="/MainMenu/">GPPGrader</a>
-      <div class="top-actions"><a class="account-link" href="/Login/">Account</a><a class="back" href="/MainMenu/">← Change Mode</a></div>
+      <div class="top-actions"><a class="home-link" href="/Home/" aria-label="Home" title="Home">⌂</a><a class="account-link" href="/Login/" aria-label="Profile" title="Profile">P</a></div>
     </header>
     <section>
       <div class="eyebrow" id="eyebrow">YOUR CODING JOURNEY</div>
@@ -208,6 +215,27 @@
     <footer>GPPGrader · Learn by solving. Grow by building.</footer>
   </main>
   <script>
+    const topBar = document.querySelector(".top");
+    let previousScrollY = window.scrollY;
+    let scrollTicking = false;
+    function updateTopBar() {
+      const currentScrollY = window.scrollY;
+      const scrollingDown = currentScrollY > previousScrollY;
+      if (mode === "story" && currentScrollY > 100 && scrollingDown) {
+        topBar.classList.add("is-hidden");
+      } else if (!scrollingDown || currentScrollY <= 100) {
+        topBar.classList.remove("is-hidden");
+      }
+      previousScrollY = currentScrollY;
+      scrollTicking = false;
+    }
+    window.addEventListener("scroll", () => {
+      if (!scrollTicking) {
+        window.requestAnimationFrame(updateTopBar);
+        scrollTicking = true;
+      }
+    }, { passive:true });
+
     const params = new URLSearchParams(window.location.search);
     const mode = params.get("mode");
     const storyView = document.getElementById("storyView");
