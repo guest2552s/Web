@@ -281,50 +281,13 @@
       document.title = "GPPGrader | Choose a Mode";
     }
 
-    const lessonMapView=document.getElementById("lessonMapView");
-    const lessonListView=document.getElementById("lessonLevels");
-    const mapLessonTitle=document.getElementById("mapLessonTitle");
-    const mapTrack=document.getElementById("mapTrack");
-    const mapBack=document.getElementById("mapBack");
-    [...document.querySelectorAll(".lesson-card")].forEach(card=>{
-      const play=document.createElement("button");
-      play.type="button";play.className="lesson-play";play.textContent="▶ PLAY";
-      play.addEventListener("click",()=>openLessonMap(card));card.appendChild(play);
-    });
-    function openLessonMap(card){
-      const title=card.querySelector("h3")?.textContent.trim()||"LESSON";
-      mapLessonTitle.textContent=title.toUpperCase();mapTrack.replaceChildren();
-      for(let stage=1;stage<=10;stage++){
-        const node=document.createElement("button");
-        node.type="button";node.className="stage-node "+(stage===1?"unlocked":"locked");node.disabled=stage!==1;
-        node.setAttribute("aria-label",stage===1?"Open Stage 1":"Stage "+stage+" locked");
-        const circle=document.createElement("span");circle.className="stage-circle";circle.textContent=stage===1?"1":"🔒";
-        const label=document.createElement("span");label.className="stage-name";label.textContent=stage===1?"Stage 1":"Locked";
-        node.append(circle,label);
-        if(stage===1)node.addEventListener("click",()=>{window.location.href="/Code-Playground/?lesson="+encodeURIComponent(title)+"&stage=1";});
-        mapTrack.appendChild(node);
-        if(stage===5){
-          const special=document.createElement("div");special.className="stage-node special";
-          const badge=document.createElement("span");badge.className="stage-circle";badge.textContent="★";
-          const name=document.createElement("span");name.className="stage-name";name.textContent="Special";
-          special.append(badge,name);mapTrack.appendChild(special);
-        }
-      }
-      const boss=document.createElement("div");boss.className="stage-node boss locked";
-      const bossCircle=document.createElement("span");bossCircle.className="stage-circle";bossCircle.textContent="BOSS";
-      const bossLabel=document.createElement("span");bossLabel.className="stage-name";bossLabel.textContent="Final";
-      boss.append(bossCircle,bossLabel);mapTrack.appendChild(boss);
-      lessonListView.hidden=true;
-      document.querySelector("#storyView > .filter-row").hidden=true;
-      document.querySelector("#storyView > .search-meta").hidden=true;
-      document.querySelector("#storyView > .notice").hidden=true;
-      lessonMapView.hidden=false;window.scrollTo({top:0,behavior:"smooth"});
-    }
-    mapBack.addEventListener("click",()=>{
-      lessonMapView.hidden=true;lessonListView.hidden=false;
-      document.querySelector("#storyView > .filter-row").hidden=false;
-      document.querySelector("#storyView > .search-meta").hidden=false;
-      document.querySelector("#storyView > .notice").hidden=false;
+    [...document.querySelectorAll(".lesson-card")].forEach(card => {
+      const play = document.createElement("a");
+      const title = card.querySelector("h3")?.textContent.trim() || "LESSON";
+      play.className = "lesson-play";
+      play.textContent = "▶ PLAY";
+      play.href = "/StoryMap/?lesson=" + encodeURIComponent(title);
+      card.appendChild(play);
     });
 
     const lessonSearch = document.getElementById("lessonSearch");
