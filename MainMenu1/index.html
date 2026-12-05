@@ -60,19 +60,18 @@
     /* Story Mode: framed selection board with each learning level presented as a box. */
     #storyView { padding:clamp(16px,3vw,30px); border:2px solid #75628f; border-radius:14px; background:linear-gradient(145deg,#171326ee,#100d19f2); box-shadow:0 18px 45px #00000045,inset 0 1px #ffffff0b; }
     #storyView > .section-title { margin-top:8px; }
-    #lessonLevels { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; margin-top:24px; }
-    #lessonLevels > .level { min-width:0; margin:0; padding:18px; border:1px solid #51416f; border-radius:12px; background:linear-gradient(145deg,#211b32,#151120); box-shadow:0 10px 24px #0000002b; }
-    #lessonLevels > .level:hover { border-color:#806ba5; }
-    .level-heading { align-items:flex-start; min-height:52px; }
+    /* Keep level labels, but make every lesson its own independent card. */
+    #lessonLevels { display:flex; flex-direction:column; gap:22px; margin-top:24px; }
+    #lessonLevels > .level { min-width:0; margin:0; padding:0; border:0; border-radius:0; background:transparent; box-shadow:none; }
+    .level-heading { align-items:flex-start; min-height:52px; margin-bottom:12px; }
     .level-heading h2 { font-size:clamp(10px,1.2vw,13px); }
     .level-heading p { line-height:1.55; }
-    .lesson-grid { grid-template-columns:1fr; gap:9px; }
-    .lesson-card { padding:13px 14px; border-radius:8px; background:#151120; box-shadow:none; }
+    .lesson-grid { display:grid; grid-template-columns:1fr; gap:10px; }
+    .lesson-card { padding:16px 18px; border-radius:9px; background:linear-gradient(145deg,#211b32,#151120); box-shadow:0 8px 20px #00000026; }
     .lesson-card:hover { transform:translateY(-2px); }
     .lesson-card h3 { font-size:15px; }
     .lesson-card ul { font-size:12px; }
     #storyView .notice { margin-bottom:4px; }
-    @media(max-width:760px) { #lessonLevels { grid-template-columns:1fr; } }
 
     .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(245px,1fr)); gap:17px; }
     .card { display:flex; flex-direction:column; min-height:205px; padding:20px; border:1px solid var(--line); border-radius:11px; background:linear-gradient(145deg,#211b32,#151120); box-shadow:0 12px 30px #00000030; }
