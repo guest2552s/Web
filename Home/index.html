@@ -15,6 +15,9 @@
     header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 0;border-bottom:2px solid var(--green);background:#0b0912ed;backdrop-filter:blur(12px)}
     .brand{color:var(--text);font:clamp(11px,2vw,16px) "Press Start 2P",monospace;text-decoration:none;text-shadow:3px 3px #493778}
     .profile{display:grid;place-items:center;width:38px;height:38px;border:1px solid #b9add1;border-radius:50%;background:var(--panel2);color:white;text-decoration:none;font-weight:bold}
+    .home-nav{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0 28px}
+    .home-nav a{padding:9px 13px;border:1px solid var(--line);border-radius:7px;background:#171326;color:var(--muted);font-size:12px;text-decoration:none}
+    .home-nav a.active,.home-nav a:hover{border-color:#8068a5;background:#302641;color:var(--text)}
     .eyebrow{margin-top:42px;color:var(--gold);font:9px/1.8 "Press Start 2P",monospace}
     h1{margin:15px 0 12px;font:clamp(20px,4vw,32px)/1.6 "Press Start 2P",monospace;text-shadow:4px 4px #493778}
     .intro{max-width:680px;color:var(--muted);font-size:15px;line-height:1.8}
@@ -41,6 +44,10 @@
       <a class="brand" href="/Home/">GPPGrader</a>
       <a class="profile" href="/Login/" aria-label="Profile" title="Profile">P</a>
     </header>
+    <nav class="home-nav" aria-label="Main navigation">
+      <a class="active" href="/Home/">Home</a>
+      <a href="/Leaderboard/">Leaderboard</a>
+    </nav>
     <section>
       <div class="eyebrow">YOUR LEARNING SPACE</div>
       <h1>HOME</h1>
@@ -65,6 +72,12 @@
         <h2>Code Playground</h2>
         <p>Open the coding workspace to write, run, and test your C++ solutions.</p>
         <a class="action" href="/Code-Playground/">OPEN PLAYGROUND</a>
+      </article>
+      <article class="card">
+        <div class="tag">COMPETITIVE</div>
+        <h2>Leaderboard</h2>
+        <p>See how players rank overall and compare progress across different learning categories.</p>
+        <a class="action" href="/Leaderboard/">VIEW LEADERBOARD</a>
       </article>
       <article class="card">
         <div class="tag">YOUR ACCOUNT</div>
