@@ -1,4 +1,4 @@
-import { getCurrentUser, getUsersCollection, publicUser, json, checkSameOrigin } from "../../lib/auth.js";
+import { getCurrentUser, getUsersCollection, publicUser, json, checkSameOrigin, validPassword, verifyPassword, hashPassword } from "../../lib/auth.js";
 
 export async function GET(request) {
   try {
@@ -25,10 +25,20 @@ export async function PUT(request) {
       const users = await getUsersCollection();
       const sameName = await users.findOne({
         _id: { $ne: user._id },
-        $or: [{ displayName }, { username: displayName }]
+        $or: [{ displayName }, { username: displayName }, { displayNameLower: displayName.toLocaleLowerCase("en") }]
       }, { projection: { _id: 1 }, collation: { locale: "en", strength: 2 } });
       if (sameName) return json({ error: "That display name is already in use. Please choose a different name." }, 409);
       updates.displayName = displayName;
+      updates.displayNameLower = displayName.toLocaleLowerCase("en");
+    }
+    if (body.newPassword !== undefined || body.currentPassword !== undefined) {
+      if (!validPassword(body.newPassword)) return json({ error: "New password must be 8–128 characters." }, 400);
+      if (typeof body.currentPassword !== "string" || !(await verifyPassword(body.currentPassword, user.passwordSalt, user.passwordHash))) {
+        return json({ error: "Current password is incorrect." }, 401);
+      }
+      const credentials = await hashPassword(body.newPassword);
+      updates.passwordSalt = credentials.salt;
+      updates.passwordHash = credentials.hash;
     }
     if (typeof body.savedCode === "string") {
       if (body.savedCode.length > 20000) return json({ error: "Saved code is too long." }, 400);
@@ -53,7 +63,12 @@ export async function PUT(request) {
 
     if (Object.keys(updates).length === 1) return json({ error: "No supported data was provided." }, 400);
     const users = await getUsersCollection();
-    await users.updateOne({ _id: user._id }, { $set: updates });
+    try {
+      await users.updateOne({ _id: user._id }, { $set: updates });
+    } catch (error) {
+      if (error?.code === 11000) return json({ error: "That display name is already in use. Please choose a different name." }, 409);
+      throw error;
+    }
     const updated = { ...user, ...updates };
     return json({ user: publicUser(updated), savedCode: updated.savedCode || "" });
   } catch (error) {
