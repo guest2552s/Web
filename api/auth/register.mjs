@@ -21,6 +21,7 @@ export async function POST(request) {
     const now = new Date();
     const user = {
       username, displayName, displayNameLower: displayName.toLocaleLowerCase("en"),
+      identityKeys: [...new Set([username.toLocaleLowerCase("en"), displayName.toLocaleLowerCase("en")])],
       passwordSalt: credentials.salt, passwordHash: credentials.hash,
       createdAt: now, updatedAt: now, lastLoginAt: now,
       progress: { completedLessons: [], completedProblems: [], xp: 0, lastLesson: "" },
