@@ -45,6 +45,10 @@
     .stat strong{display:block;color:#e8dafa;font:15px "Press Start 2P",monospace}
     .stat span{display:block;margin-top:10px;color:var(--muted);font-size:11px}
     .section-title{margin:24px 0 10px;color:var(--gold);font:9px/1.8 "Press Start 2P",monospace}
+    .display-name-row{display:flex;align-items:center;gap:10px;min-height:43px;padding:8px 11px;border:1px solid var(--line);border-radius:7px;background:#100e18}
+    .display-name-value{flex:1;overflow-wrap:anywhere;font-weight:700}
+    .edit-icon{display:grid;place-items:center;width:34px;height:34px;border:1px solid #655282;border-radius:7px;background:#302641;color:white;font-size:17px;cursor:pointer}
+    .readonly-field{background:#211b32;color:var(--muted)}
     .secondary{padding:11px 14px;border:1px solid #51416f;border-radius:7px;background:#211b32;color:var(--text);cursor:pointer}
     .secondary:hover{border-color:var(--purple)}
     .logout{margin-top:22px;color:#e5a1a6;border-color:#71464d}
@@ -69,8 +73,8 @@
         <button class="primary" type="submit">LOG IN</button>
       </form>
       <form id="registerForm" hidden>
-        <div class="field"><label for="registerUsername">Username</label><input id="registerUsername" autocomplete="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" required placeholder="YourPlayerName"><span class="hint">3–24 letters, numbers, or underscores.</span></div>
-        
+        <div class="field"><label for="registerUsername">Username</label><input id="registerUsername" autocomplete="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" required placeholder="YourPlayerName"><span class="hint">3–24 letters, numbers, or underscores. This cannot be changed later.</span></div>
+        <div class="field"><label for="registerDisplayName">Display name</label><input id="registerDisplayName" autocomplete="nickname" maxlength="40" required placeholder="How other players see you"><span class="hint">1–40 characters. Must be unique, but you can change it later.</span></div>
         <div class="field"><label for="registerPassword">Password</label><input id="registerPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required placeholder="At least 8 characters"></div>
         <div class="field"><label for="confirmPassword">Confirm password</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required placeholder="Enter password again"></div>
         <button class="primary" type="submit">CREATE ACCOUNT</button>
@@ -91,11 +95,24 @@
         <div class="stat"><strong id="xpCount">0</strong><span>Total XP</span></div>
       </div>
       <div class="section-title">PROFILE SETTINGS</div>
-      <form id="profileForm">
-        <div class="field"><label for="displayName">Display name</label><input id="displayName" maxlength="40" required></div>
-        <button class="secondary" type="submit">Save profile</button>
-      </form>
+      <div class="field"><label>Username · cannot be changed</label><input id="usernameReadOnly" class="readonly-field" readonly aria-readonly="true"></div>
+      <div class="field">
+        <label>Display name</label>
+        <div class="display-name-row"><span class="display-name-value" id="displayNameValue"></span><button class="edit-icon" id="editDisplayName" type="button" aria-label="Edit display name" title="Edit display name">✎</button></div>
+        <form id="profileForm" hidden>
+          <input id="displayName" maxlength="40" required aria-label="New display name">
+          <div style="display:flex;gap:8px;margin-top:9px"><button class="secondary" type="submit">Save</button><button class="secondary" id="cancelDisplayName" type="button">Cancel</button></div>
+        </form>
+      </div>
       <p class="message" id="profileMessage" role="status" aria-live="polite"></p>
+      <div class="section-title">CHANGE PASSWORD</div>
+      <form id="passwordForm">
+        <div class="field"><label for="currentPassword">Current password</label><input id="currentPassword" type="password" autocomplete="current-password" required maxlength="128"></div>
+        <div class="field"><label for="newPassword">New password</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required placeholder="At least 8 characters"></div>
+        <div class="field"><label for="confirmNewPassword">Confirm new password</label><input id="confirmNewPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></div>
+        <button class="secondary" type="submit">Update password</button>
+      </form>
+      <p class="message" id="passwordMessage" role="status" aria-live="polite"></p>
       <div class="section-title">SAVED DATA</div>
       <p class="intro" id="savedSummary">Your lesson progress and code drafts will appear here when saved.</p>
       <button class="secondary logout" id="logoutBtn" type="button">Log out</button>
@@ -134,9 +151,12 @@
     function showAccount(user,savedCode=""){
       currentUser=user; authView.hidden=true; accountView.hidden=false;
       document.getElementById("welcomeName").textContent="Welcome, "+(user.displayName||user.username)+"!";
-      document.getElementById("accountUsername").textContent=user.username;
+      document.getElementById("accountUsername").textContent="@"+user.username;
+      document.getElementById("usernameReadOnly").value=user.username;
       document.getElementById("avatar").textContent=(user.displayName||user.username||"P").slice(0,1).toUpperCase();
       document.getElementById("displayName").value=user.displayName||user.username;
+      document.getElementById("displayNameValue").textContent=user.displayName||user.username;
+      document.getElementById("profileForm").hidden=true;
       const progress=user.progress||{};
       document.getElementById("lessonCount").textContent=(progress.completedLessons||[]).length;
       document.getElementById("problemCount").textContent=(progress.completedProblems||[]).length;
@@ -164,14 +184,33 @@
       const password=document.getElementById("registerPassword").value;
       if(password!==document.getElementById("confirmPassword").value){authMessage.textContent="Passwords do not match.";return;}
       button.disabled=true;button.textContent="CREATING...";authMessage.textContent="";authMessage.className="message";
-      try{const data=await api("/api/auth/register",{method:"POST",body:JSON.stringify({username:document.getElementById("registerUsername").value,password})});showAccount(data.user);}
+      try{const data=await api("/api/auth/register",{method:"POST",body:JSON.stringify({username:document.getElementById("registerUsername").value,displayName:document.getElementById("registerDisplayName").value,password})});showAccount(data.user);}
       catch(error){authMessage.textContent=error.message;}
       finally{button.disabled=false;button.textContent="CREATE ACCOUNT";}
     });
+    document.getElementById("editDisplayName").addEventListener("click",()=>{
+      document.getElementById("displayName").value=currentUser?.displayName||currentUser?.username||"";
+      document.getElementById("profileForm").hidden=false;
+      document.getElementById("displayName").focus();
+    });
+    document.getElementById("cancelDisplayName").addEventListener("click",()=>{document.getElementById("profileForm").hidden=true;});
     document.getElementById("profileForm").addEventListener("submit",async(event)=>{
       event.preventDefault();const message=document.getElementById("profileMessage");message.textContent="Saving...";message.className="message";
-      try{const data=await api("/api/user/data",{method:"PUT",body:JSON.stringify({displayName:document.getElementById("displayName").value})});showAccount(data.user,data.savedCode||"");message.textContent="Profile saved successfully.";message.className="message success";}
+      try{const data=await api("/api/user/data",{method:"PUT",body:JSON.stringify({displayName:document.getElementById("displayName").value})});showAccount(data.user,data.savedCode||"");message.textContent="Display name updated.";message.className="message success";}
       catch(error){message.textContent=error.message;}
+    });
+    document.getElementById("passwordForm").addEventListener("submit",async(event)=>{
+      event.preventDefault();
+      const message=document.getElementById("passwordMessage");
+      const currentPassword=document.getElementById("currentPassword").value;
+      const newPassword=document.getElementById("newPassword").value;
+      if(newPassword!==document.getElementById("confirmNewPassword").value){message.textContent="New passwords do not match.";return;}
+      message.textContent="Updating...";message.className="message";
+      try{
+        await api("/api/user/data",{method:"PUT",body:JSON.stringify({currentPassword,newPassword})});
+        document.getElementById("passwordForm").reset();
+        message.textContent="Password updated successfully.";message.className="message success";
+      }catch(error){message.textContent=error.message;}
     });
     document.getElementById("logoutBtn").addEventListener("click",async()=>{
       try{await api("/api/auth/logout",{method:"POST"});currentUser=null;accountView.hidden=true;authView.hidden=false;setTab("login");}
