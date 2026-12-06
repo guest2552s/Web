@@ -30,6 +30,7 @@ export async function PUT(request) {
       if (sameName) return json({ error: "That display name is already in use. Please choose a different name." }, 409);
       updates.displayName = displayName;
       updates.displayNameLower = displayName.toLocaleLowerCase("en");
+      updates.identityKeys = [...new Set([user.username.toLocaleLowerCase("en"), displayName.toLocaleLowerCase("en")])];
     }
     if (body.newPassword !== undefined || body.currentPassword !== undefined) {
       if (!validPassword(body.newPassword)) return json({ error: "New password must be 8–128 characters." }, 400);
