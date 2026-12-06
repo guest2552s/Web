@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GPPGrader | Leaderboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:dark;--bg:#0b0912;--panel:#171326;--panel2:#211b32;--line:#39314d;--text:#f4efff;--muted:#b9add1;--purple:#a78bfa;--gold:#d6b779;--green:#91b68a;--red:#f08b91}
+    *{box-sizing:border-box}
+    body{min-height:100vh;margin:0;padding:22px;color:var(--text);font-family:Arial,"Noto Sans Thai",sans-serif;background:radial-gradient(ellipse at 50% 0%,#292044 0%,#171226 38%,transparent 75%),var(--bg)}
+    .shell{width:min(900px,100%);margin:0 auto}
+    header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-bottom:2px solid var(--green)}
+    .brand{color:var(--text);font:clamp(10px,2vw,15px) "Press Start 2P",monospace;text-decoration:none;text-shadow:3px 3px #493778}
+    .profile{display:grid;place-items:center;width:38px;height:38px;border:1px solid #b9add1;border-radius:50%;background:var(--panel2);color:white;text-decoration:none;font-weight:bold}
+    nav{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0 32px}
+    nav a{padding:9px 13px;border:1px solid var(--line);border-radius:7px;background:#171326;color:var(--muted);font-size:12px;text-decoration:none}
+    nav a.active,nav a:hover{border-color:#8068a5;background:#302641;color:var(--text)}
+    .eyebrow{margin-top:36px;color:var(--gold);font:9px/1.8 "Press Start 2P",monospace}
+    h1{margin:14px 0 10px;font:clamp(18px,4vw,29px)/1.6 "Press Start 2P",monospace;text-shadow:4px 4px #493778}
+    .intro{color:var(--muted);font-size:14px;line-height:1.8}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:25px 0 14px}
+    .tab{padding:11px 14px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--muted);cursor:pointer}
+    .tab.active{border-color:#8068a5;background:#392d50;color:var(--text)}
+    .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:11px;background:linear-gradient(145deg,#211b32,#151120)}
+    table{width:100%;border-collapse:collapse;min-width:400px}
+    th,td{padding:15px 17px;border-bottom:1px solid #39314d;text-align:left}
+    th{color:var(--gold);font:8px/1.7 "Press Start 2P",monospace;background:#171326}
+    td{font-size:14px}
+    tbody tr:last-child td{border-bottom:0}
+    .rank{width:75px;color:var(--gold);font-weight:800}
+    .player{font-weight:700}
+    .score{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;color:#d8caff}
+    .empty{padding:28px;color:var(--muted);text-align:center;font-size:13px;line-height:1.7}
+    .status{min-height:22px;margin:12px 0;color:var(--muted);font-size:12px}
+    footer{margin:40px 0 15px;color:#81778f;font-size:12px;text-align:center}
+    @media(max-width:600px){body{padding:16px}th,td{padding:13px 11px}.tab{flex:1}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header><a class="brand" href="/Home/">GPPGrader</a><a class="profile" href="/Login/" aria-label="Profile">P</a></header>
+    <nav aria-label="Main navigation"><a href="/Home/">Home</a><a class="active" href="/Leaderboard/">Leaderboard</a></nav>
+    <div class="eyebrow">THE PLAYER RANKINGS</div>
+    <h1>LEADERBOARD</h1>
+    <p class="intro">Compare your progress with other GPPGrader players. Rankings update from saved account progress.</p>
+    <div class="tabs" role="tablist" aria-label="Leaderboard category">
+      <button class="tab active" data-category="overall" type="button" role="tab" aria-selected="true">Overall · XP</button>
+      <button class="tab" data-category="problems" type="button" role="tab" aria-selected="false">Problems solved</button>
+      <button class="tab" data-category="lessons" type="button" role="tab" aria-selected="false">Lessons completed</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>RANK</th><th>PLAYER</th><th style="text-align:right">SCORE</th></tr></thead>
+        <tbody id="leaderboardRows"><tr><td colspan="3" class="empty">Loading leaderboard…</td></tr></tbody>
+      </table>
+    </div>
+    <p class="status" id="status" aria-live="polite"></p>
+    <footer>GPPGrader · Learn by solving. Grow by building.</footer>
+  </main>
+  <script>
+    const rows=document.getElementById("leaderboardRows");
+    const status=document.getElementById("status");
+    const tabs=[...document.querySelectorAll(".tab")];
+    const labels={overall:"XP",problems:"Problems",lessons:"Lessons"};
+    async function loadLeaderboard(category){
+      rows.innerHTML='<tr><td colspan="3" class="empty">Loading leaderboard…</td></tr>';
+      status.textContent="";
+      try{
+        const response=await fetch("/api/leaderboard?category="+encodeURIComponent(category),{credentials:"same-origin"});
+        const data=await response.json();
+        if(!response.ok)throw new Error(data.error||"Could not load leaderboard.");
+        rows.replaceChildren();
+        if(!data.leaderboard.length){
+          const tr=document.createElement("tr"),td=document.createElement("td");
+          td.colSpan=3;td.className="empty";td.textContent="No players have recorded progress yet.";
+          tr.appendChild(td);rows.appendChild(tr);return;
+        }
+        for(const player of data.leaderboard){
+          const tr=document.createElement("tr");
+          const rank=document.createElement("td");rank.className="rank";rank.textContent="#"+player.rank;
+          const name=document.createElement("td");name.className="player";name.textContent=player.displayName;
+          const score=document.createElement("td");score.className="score";score.textContent=Number(player.score).toLocaleString()+" "+labels[category];
+          tr.append(rank,name,score);rows.appendChild(tr);
+        }
+        status.textContent="Showing the top "+data.leaderboard.length+" players.";
+      }catch(error){
+        rows.innerHTML='<tr><td colspan="3" class="empty">Leaderboard could not be loaded.</td></tr>';
+        status.textContent=error.message;
+      }
+    }
+    tabs.forEach(tab=>tab.addEventListener("click",()=>{
+      tabs.forEach(item=>{const active=item===tab;item.classList.toggle("active",active);item.setAttribute("aria-selected",String(active));});
+      loadLeaderboard(tab.dataset.category);
+    }));
+    loadLeaderboard("overall");
+  </script>
+  <script src="/language.js"></script>
+</body>
+</html>
