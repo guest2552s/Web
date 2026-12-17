@@ -32,6 +32,10 @@ body.page-minigame{margin:0;min-height:100vh;background:radial-gradient(ellipse 
 <section class="mg-section">
 <div class="mg-track"><div><div class="mg-track-title">Practice chart · 4K</div><div class="mg-track-meta">Built-in chart · no download needed · about 35 seconds</div></div><button class="mg-button" id="practiceBtn" type="button">Play</button></div>
 </section>
+<section class="mg-section">
+<div class="mg-track"><div><div class="mg-track-title">tn-shi — INVERSION</div><div class="mg-track-meta">4K Unstabled · FractureFighter · 3,419 notes · featured beatmap</div></div><button class="mg-button" id="inversionBtn" type="button">Play</button></div>
+<p class="mg-muted" style="margin:10px 0 0">Loads the beatmap and audio when selected. An internet connection is required.</p>
+</section>
 <p class="mg-small">Controls: D F J K or the four on-screen lane buttons. Best experience: landscape on iPad or desktop keyboard.</p>
 </section>
 <section id="gameView" class="mg-game">
@@ -89,7 +93,9 @@ const y=travel-((n.time-now)/approach)*travel;if(y>h+30){n.done=true;register('M
 if(notes.every(n=>n.done)){finish();return}if(audio&&audio.ended){finish();return}raf=requestAnimationFrame(frame)}
 function finish(){if(!playing)return;playing=false;cancelAnimationFrame(raf);for(const [lane,h] of activeHolds){h.done=true;register('Miss',0)}activeHolds.clear();$('finalScore').textContent=Math.round(score).toLocaleString();$('finalStats').textContent='Accuracy '+accuracy().toFixed(2)+'% · Max combo '+maxCombo+' · Perfect '+counts.Perfect+' · Great '+counts.Great+' · Good '+counts.Good+' · Miss '+counts.Miss;$('results').classList.add('show')}
 function returnSelect(){playing=false;cancelAnimationFrame(raf);if(audio){audio.pause();audio.currentTime=0}gameView.classList.remove('active');selectView.classList.remove('hidden')}
-$('practiceBtn').addEventListener('click',()=>startGame(practiceChart()));$('importedPlayBtn').addEventListener('click',()=>{if(chart)startGame(chart)});
+$('practiceBtn').addEventListener('click',()=>startGame(practiceChart()));
+$('inversionBtn').addEventListener('click',async()=>{const b=$('inversionBtn');b.disabled=true;b.textContent='Loading…';setStatus('Loading INVERSION beatmap and audio…');try{let loaded=null,lastError=null;for(const url of ['https://catboy.best/d/2396994','https://api.nerinyan.moe/d/2396994']){try{const res=await fetch(url);if(!res.ok)throw Error('Download server returned '+res.status);const blob=await res.blob();if(!blob.size)throw Error('Downloaded beatmap was empty');loaded=await loadOsz(new File([blob],'INVERSION.osz',{type:'application/octet-stream'}));break}catch(e){lastError=e}}if(!loaded)throw lastError||Error('Could not download beatmap');chart={...loaded.map,audioBlob:loaded.audioBlob};setStatus('Loaded INVERSION · '+chart.notes.length+' notes');startGame(chart)}catch(e){setStatus('Could not load INVERSION automatically. You can still import the uploaded .osz file. '+(e.message||''))}finally{b.disabled=false;b.textContent='Play'}});
+$('importedPlayBtn').addEventListener('click',()=>{if(chart)startGame(chart)});
 $('backBtn').addEventListener('click',returnSelect);$('resultsBackBtn').addEventListener('click',returnSelect);$('retryBtn').addEventListener('click',()=>startGame(chart));
 const keyDown=e=>{if(bindingLane!==null){if(e.key.length!==1||e.ctrlKey||e.metaKey||e.altKey)return;const value=e.key.toLowerCase();if(keys.some((k,i)=>k===value&&i!==bindingLane)){const b=document.querySelector('[data-bind-lane="'+bindingLane+'"]');if(b)b.textContent='Already used';return}keys[bindingLane]=value;bindingLane=null;document.querySelectorAll('[data-bind-lane]').forEach((b,i)=>{b.classList.remove('waiting');b.textContent=keys[i].toUpperCase()});document.querySelectorAll('.mg-key').forEach((b,i)=>b.textContent=keys[i].toUpperCase());saveSettings();return}const lane=keys.indexOf(e.key.toLowerCase());if(lane>=0&&!e.repeat){e.preventDefault();pressLane(lane);document.querySelector('.mg-key[data-lane="'+lane+'"]')?.classList.add('down')}};
 const keyUp=e=>{const lane=keys.indexOf(e.key.toLowerCase());if(lane>=0){releaseLane(lane);document.querySelector('.mg-key[data-lane="'+lane+'"]')?.classList.remove('down')}};
