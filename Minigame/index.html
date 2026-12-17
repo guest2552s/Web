@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0912">
+<title>Minigame — GPPGrader</title>
+<link rel="stylesheet" href="/site.css?v=1">
+<style>
+body.page-minigame{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#392750 0%,#1a1426 34rem,transparent 65rem),#0b0912;color:#f4efff;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}.mg-shell{width:min(1100px,calc(100% - 36px));margin:auto;padding:22px 0 56px}.mg-nav{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 0 22px;border-bottom:1px solid #403650}.mg-brand{font-size:14px;font-weight:800;letter-spacing:.04em}.mg-link,.mg-button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 15px;border:1px solid #675584;border-radius:9px;background:#352a49;color:#f4efff;font:650 13px inherit;text-decoration:none;cursor:pointer}.mg-link:hover,.mg-button:hover{background:#49385f;border-color:#b69af5}.mg-heading{margin:38px 0 8px;font-size:clamp(30px,5vw,48px);letter-spacing:-.045em}.mg-lead{max-width:680px;color:#c0b5d1;line-height:1.75;margin:0 0 26px}.mg-section{margin-top:26px;padding:22px;border:1px solid #403650;border-radius:15px;background:linear-gradient(145deg,#211a30,#151120)}.mg-section h2{margin:0 0 8px;font-size:18px}.mg-muted{color:#b7abc9;font-size:13px;line-height:1.7}.mg-drop{display:grid;place-items:center;min-height:175px;padding:22px;border:1px dashed #8068a5;border-radius:12px;background:#120f1b;text-align:center;cursor:pointer}.mg-drop.drag{border-color:#d7c1ff;background:#211a30}.mg-drop strong{display:block;font-size:16px;margin-bottom:6px}.mg-drop input{display:none}.mg-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:15px}.mg-status{min-height:24px;color:#d9c8fa;font-size:13px}.mg-track{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center}.mg-track-title{font-weight:750}.mg-track-meta{color:#b7abc9;font-size:12px;margin-top:5px}.mg-game{display:none;margin-top:22px}.mg-game.active{display:block}.mg-select.hidden{display:none}.mg-game-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.mg-scoreboard{display:flex;gap:18px;flex-wrap:wrap;color:#c0b5d1;font-size:13px}.mg-scoreboard b{color:#fff;font-variant-numeric:tabular-nums}.mg-stage{position:relative;width:min(100%,620px);height:min(68vh,680px);min-height:420px;margin:0 auto;overflow:hidden;border:1px solid #675584;border-radius:14px;background:linear-gradient(180deg,#171222,#0c0a12 75%);touch-action:pan-y}.mg-stage canvas{display:block;width:100%;height:100%}.mg-stage:after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 60px #0007}.mg-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(100%,620px);margin:10px auto 0}.mg-key{min-height:58px;border:1px solid #675584;border-radius:9px;background:#211a30;color:#fff;font-size:17px;font-weight:800;touch-action:manipulation}.mg-key:active,.mg-key.down{background:#604982;border-color:#c2a4ff}.mg-hint{text-align:center;color:#b7abc9;font-size:12px;margin:12px 0}.mg-results{display:none;width:min(100%,620px);margin:18px auto 0;padding:22px;border:1px solid #675584;border-radius:14px;background:#211a30;text-align:center}.mg-results.show{display:block}.mg-results h2{margin:0 0 10px}.mg-result-score{font-size:34px;font-weight:850}.mg-small{font-size:11px;color:#9d91b0}.mg-footer{margin-top:32px;color:#9d91b0;font-size:12px;text-align:center}
+@media(max-width:600px){.mg-shell{width:min(100% - 24px,1100px);padding-top:12px}.mg-section{padding:16px}.mg-stage{height:58vh;min-height:360px}.mg-key{min-height:68px}.mg-scoreboard{gap:10px;font-size:12px}}
+</style>
+</head>
+<body class="page-minigame">
+<div class="mg-shell">
+<nav class="mg-nav"><div class="mg-brand">GPPGRADER <span style="color:#b69af5">/ MINIGAME</span></div><a class="mg-link" href="/">← Home</a></nav>
+<section id="selectView" class="mg-select">
+<h1 class="mg-heading">Minigame</h1>
+<p class="mg-lead">Take a break from coding and play a rhythm chart. Import an osu!mania beatmap or try the built-in practice chart. Four-key mode is supported in this first version.</p>
+<section class="mg-section">
+<h2>Import a beatmap</h2>
+<p class="mg-muted">Choose an <b>.osz</b> beatmap pack or a single <b>.osu</b> file. For a single .osu file, also select its audio file. Beatmaps are processed locally in your browser and are not uploaded.</p>
+<label class="mg-drop" id="dropZone">
+<span><strong>Drop .osz / .osu here</strong><span class="mg-muted">or tap to browse files</span></span>
+<input id="beatmapInput" type="file" accept=".osz,.osu,application/zip">
+</label>
+<div class="mg-row"><label class="mg-muted" for="audioInput">Audio for single .osu file (optional if included in .osz):</label><input id="audioInput" type="file" accept="audio/*"></div>
+<div class="mg-row"><button class="mg-button" id="importBtn" type="button">Import beatmap</button><span id="importStatus" class="mg-status" role="status"></span></div>
+</section>
+<section class="mg-section">
+<div class="mg-track"><div><div class="mg-track-title">Practice chart · 4K</div><div class="mg-track-meta">Built-in chart · no download needed · about 35 seconds</div></div><button class="mg-button" id="practiceBtn" type="button">Play</button></div>
+</section>
+<p class="mg-small">Controls: D F J K or the four on-screen lane buttons. Best experience: landscape on iPad or desktop keyboard.</p>
+</section>
+<section id="gameView" class="mg-game">
+<div class="mg-game-top"><button class="mg-link" id="backBtn" type="button">← Beatmaps</button><div id="songTitle" class="mg-track-title">Practice chart</div><div class="mg-scoreboard"><span>Score <b id="score">0</b></span><span>Combo <b id="combo">0</b></span><span>Accuracy <b id="accuracy">100.00%</b></span></div></div>
+<div class="mg-stage" id="stage"><canvas id="gameCanvas"></canvas></div>
+<div class="mg-keys" aria-label="Touch controls"><button class="mg-key" data-lane="0">D</button><button class="mg-key" data-lane="1">F</button><button class="mg-key" data-lane="2">J</button><button class="mg-key" data-lane="3">K</button></div>
+<p class="mg-hint">Hit notes as they reach the judgement line. D · F · J · K / tap the lanes</p>
+<div class="mg-results" id="results"><h2>Chart complete</h2><div class="mg-result-score" id="finalScore">0</div><p id="finalStats" class="mg-muted"></p><button class="mg-button" id="retryBtn" type="button">Play again</button> <button class="mg-link" id="resultsBackBtn" type="button">Choose another chart</button></div>
+</section>
+<footer class="mg-footer">GPPGrader Minigame · Beatmap files stay on this device.</footer>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),selectView=$('selectView'),gameView=$('gameView'),canvas=$('gameCanvas'),ctx=canvas.getContext('2d');
+let chart=null,audio=null,audioUrl=null,notes=[],raf=0,startAt=0,playing=false,score=0,combo=0,maxCombo=0,judged=0,earned=0,counts={Perfect:0,Great:0,Good:0,Miss:0},activeHolds=new Map(),lastFrame=0;
+const keys=['d','f','j','k'],hitLine=.84,approach=1900;
+function setStatus(t){$('importStatus').textContent=t}
+function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.max(1,Math.floor(r.width*d));canvas.height=Math.max(1,Math.floor(r.height*d));ctx.setTransform(d,0,0,d,0,0)}
+window.addEventListener('resize',resize);
+function parseOsu(text,name){const sections={};let current='';for(const line of text.replace(/^\uFEFF/,'').split(/\r?\n/)){const s=line.trim();if(!s||s.startsWith('//'))continue;const m=s.match(/^\[(.+)\]$/);if(m){current=m[1];sections[current]=[];continue}if(current)(sections[current]??=[]).push(s)}
+const general=Object.fromEntries((sections.General||[]).map(x=>{const i=x.indexOf(':');return i<0?['','']:[x.slice(0,i).trim(),x.slice(i+1).trim()]}));
+const metadata=Object.fromEntries((sections.Metadata||[]).map(x=>{const i=x.indexOf(':');return i<0?['','']:[x.slice(0,i).trim(),x.slice(i+1).trim()]}));
+const diff=Object.fromEntries((sections.Difficulty||[]).map(x=>{const i=x.indexOf(':');return i<0?['','']:[x.slice(0,i).trim(),x.slice(i+1).trim()]}));
+if(Number(general.Mode??0)!==3)throw Error('This is not an osu!mania beatmap (Mode: 3).');
+const keyCount=Math.max(1,Math.min(18,Math.round(Number(diff.CircleSize)||4)));
+if(keyCount<4)throw Error('This beatmap has fewer than 4 keys. Four-key charts are required in this version.');
+const hit=(sections.HitObjects||[]).map(line=>{const p=line.split(',');if(p.length<5)return null;const x=Number(p[0]),time=Number(p[2]),type=Number(p[3]),isHold=(type&128)!==0;let end=time;if(isHold&&p[5])end=Number(p[5].split(':')[0]);const lane=Math.max(0,Math.min(3,Math.floor((x/512)*4)));return {lane,time,end:Math.max(time,end),hold:isHold&&end>time}});
+const filtered=hit.filter(n=>n&&Number.isFinite(n.time)).sort((a,b)=>a.time-b.time);
+if(!filtered.length)throw Error('No playable notes were found in this beatmap.');
+return {title:metadata.TitleUnicode||metadata.Title||name||'Imported beatmap',artist:metadata.ArtistUnicode||metadata.Artist||'Unknown artist',version:metadata.Version||'osu!mania',audioFile:general.AudioFilename||'',notes:filtered,keyCount};
+}
+async function readOsuFile(file){return parseOsu(await file.text(),file.name.replace(/\.osu$/i,''))}
+async function loadOsz(file){if(!window.JSZip)throw Error('Beatmap ZIP library failed to load. Check your connection and try again.');const zip=await JSZip.loadAsync(file);const osuFiles=Object.values(zip.files).filter(f=>!f.dir&&/\.osu$/i.test(f.name));if(!osuFiles.length)throw Error('No .osu beatmap was found inside this .osz file.');const parsed=[];for(const f of osuFiles){const text=await f.async('string');try{parsed.push({map:parseOsu(text,f.name.split('/').pop().replace(/\.osu$/i,'')),file:f})}catch(e){}}if(!parsed.length)throw Error('No playable osu!mania chart was found. Make sure the .osz contains Mode: 3 beatmaps.');parsed.sort((a,b)=>a.map.keyCount-b.map.keyCount);const chosen=parsed.find(x=>x.map.keyCount===4)||parsed[0];let audioFile=chosen.map.audioFile?Object.values(zip.files).find(f=>!f.dir&&f.name.split('/').pop()===chosen.map.audioFile):null;if(!audioFile)audioFile=Object.values(zip.files).find(f=>!f.dir&&/\.(mp3|ogg|wav|m4a)$/i.test(f.name));if(!audioFile)throw Error('The beatmap audio file is missing from this .osz pack.');const blob=await audioFile.async('blob');return {map:chosen.map,audioBlob:blob,pack:file.name,chartName:chosen.file.name.split('/').pop()}}
+$('importBtn').addEventListener('click',async()=>{const f=$('beatmapInput').files[0];if(!f){setStatus('Choose an .osz or .osu file first.');return}setStatus('Reading beatmap…');$('importBtn').disabled=true;try{let map,blob;if(/\.osz$/i.test(f.name)){const loaded=await loadOsz(f);map=loaded.map;blob=loaded.audioBlob}else if(/\.osu$/i.test(f.name)){map=await readOsuFile(f);const af=$('audioInput').files[0];if(af)blob=af}else throw Error('Please select an .osz or .osu file.');chart={...map,audioBlob:blob};setStatus('Loaded: '+map.title+' · '+map.notes.length+' notes');$('songTitle').textContent=map.title}catch(e){setStatus(e.message||'Could not import this beatmap.')}finally{$('importBtn').disabled=false}});
+const drop=$('dropZone');drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('drag')});drop.addEventListener('dragleave',()=>drop.classList.remove('drag'));drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('drag');const f=e.dataTransfer.files[0];if(f){const dt=new DataTransfer();dt.items.add(f);$('beatmapInput').files=dt.files;setStatus('Selected '+f.name)}});
+$('beatmapInput').addEventListener('change',()=>setStatus($('beatmapInput').files[0]?.name||''));
+function practiceChart(){const n=[];for(let i=0;i<60;i++){const t=1800+i*540;n.push({lane:(i*7+Math.floor(i/5))%4,time:t,end:t,hold:false});if(i%9===4)n.push({lane:(i+2)%4,time:t+260,end:t+260,hold:false});}return {title:'GPPGrader · First Beat',artist:'Practice chart',version:'4K · Beginner',notes:n,keyCount:4,audioBlob:null}}
+function startGame(c){chart=c;notes=c.notes.map(n=>({...n,done:false,active:false}));score=combo=maxCombo=judged=earned=0;counts={Perfect:0,Great:0,Good:0,Miss:0};activeHolds.clear();$('score').textContent='0';$('combo').textContent='0';$('accuracy').textContent='100.00%';$('results').classList.remove('show');$('songTitle').textContent=c.title;selectView.classList.add('hidden');gameView.classList.add('active');if(audioUrl)URL.revokeObjectURL(audioUrl);audio=null;audioUrl=null;if(c.audioBlob){audioUrl=URL.createObjectURL(c.audioBlob);audio=new Audio(audioUrl);audio.preload='auto';audio.addEventListener('ended',finish,{once:true})}resize();playing=true;startAt=performance.now()+1600;lastFrame=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)}
+function gameTime(){return audio&& !audio.paused?audio.currentTime*1000:performance.now()-startAt}
+function beginAudio(){if(audio&&!audio.started){audio.started=true;audio.play().catch(()=>{})}}
+function accuracy(){return judged?earned/judged/300*100:100}
+function register(name,points){counts[name]++;judged++;earned+=points;if(name==='Miss'){combo=0}else{score+=points*(1+Math.floor(combo/10)*.1);combo++;maxCombo=Math.max(maxCombo,combo)}$('score').textContent=Math.round(score).toLocaleString();$('combo').textContent=combo;$('accuracy').textContent=accuracy().toFixed(2)+'%'}
+function pressLane(lane){if(!playing)return;beginAudio();const now=gameTime();let best=null,bestDelta=Infinity;for(const n of notes){if(n.done||n.lane!==lane)continue;const d=Math.abs(n.time-now);if(d<bestDelta){best=n;bestDelta=d}}if(!best||bestDelta>180)return;best.done=true;if(best.hold){best.active=true;activeHolds.set(lane,best);best.done=false;best.hitStart=true;const grade=bestDelta<=35?'Perfect':bestDelta<=80?'Great':'Good';best.grade=grade;return}register(bestDelta<=35?'Perfect':bestDelta<=80?'Great':'Good',bestDelta<=35?300:bestDelta<=80?200:100)}
+function releaseLane(lane){const h=activeHolds.get(lane);if(!h)return;const now=gameTime();activeHolds.delete(lane);h.done=true;if(now<h.end-120){register('Miss',0)}else register(h.grade||'Perfect',h.grade==='Perfect'?300:h.grade==='Great'?200:100)}
+function frame(ts){if(!playing)return;const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h){raf=requestAnimationFrame(frame);return}const now=gameTime();ctx.clearRect(0,0,w,h);const laneW=w/4;for(let i=0;i<4;i++){ctx.fillStyle=i%2?'#171222':'#1c1729';ctx.fillRect(i*laneW,0,laneW,h);ctx.strokeStyle='#49385f';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(i*laneW,0);ctx.lineTo(i*laneW,h);ctx.stroke()}ctx.strokeStyle='#d7c1ff';ctx.lineWidth=3;ctx.shadowColor='#b69af5';ctx.shadowBlur=12;ctx.beginPath();ctx.moveTo(0,h*hitLine);ctx.lineTo(w,h*hitLine);ctx.stroke();ctx.shadowBlur=0;const travel=h*hitLine;let remaining=0;
+for(const n of notes){if(n.done)continue;if(n.hold&&n.hitStart){if(now>n.end+120){n.done=true;activeHolds.delete(n.lane);register('Miss',0);continue}const y1=travel-((n.end-now)/approach)*travel,y2=travel+Math.max(0,(now-n.time)/approach)*travel;ctx.fillStyle='#9e83d6';ctx.fillRect(n.lane*laneW+laneW*.27,Math.max(0,y1),laneW*.46,Math.max(8,Math.min(h*hitLine,y2)-Math.max(0,y1)));continue}
+const y=travel-((n.time-now)/approach)*travel;if(y>h+30){n.done=true;register('Miss',0);continue}if(y>-30){remaining++;ctx.fillStyle='#d6c4ff';ctx.shadowColor='#b69af5';ctx.shadowBlur=10;ctx.beginPath();ctx.roundRect(n.lane*laneW+laneW*.18,y-9,laneW*.64,18,6);ctx.fill();ctx.shadowBlur=0}}
+if(now>startAt&&audio&&!audio.started)beginAudio();if(notes.every(n=>n.done)){finish();return}if(audio&&audio.ended){finish();return}raf=requestAnimationFrame(frame)}
+function finish(){if(!playing)return;playing=false;cancelAnimationFrame(raf);for(const [lane,h] of activeHolds){h.done=true;register('Miss',0)}activeHolds.clear();$('finalScore').textContent=Math.round(score).toLocaleString();$('finalStats').textContent='Accuracy '+accuracy().toFixed(2)+'% · Max combo '+maxCombo+' · Perfect '+counts.Perfect+' · Great '+counts.Great+' · Good '+counts.Good+' · Miss '+counts.Miss;$('results').classList.add('show')}
+function returnSelect(){playing=false;cancelAnimationFrame(raf);if(audio){audio.pause();audio.currentTime=0}gameView.classList.remove('active');selectView.classList.remove('hidden')}
+$('practiceBtn').addEventListener('click',()=>startGame(practiceChart()));
+$('backBtn').addEventListener('click',returnSelect);$('resultsBackBtn').addEventListener('click',returnSelect);$('retryBtn').addEventListener('click',()=>startGame(chart));
+const keyDown=e=>{const lane=keys.indexOf(e.key.toLowerCase());if(lane>=0&&!e.repeat){e.preventDefault();pressLane(lane);document.querySelector('.mg-key[data-lane="'+lane+'"]')?.classList.add('down')}};
+const keyUp=e=>{const lane=keys.indexOf(e.key.toLowerCase());if(lane>=0){releaseLane(lane);document.querySelector('.mg-key[data-lane="'+lane+'"]')?.classList.remove('down')}};
+window.addEventListener('keydown',keyDown);window.addEventListener('keyup',keyUp);
+document.querySelectorAll('.mg-key').forEach(b=>{const lane=Number(b.dataset.lane);b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('down');pressLane(lane)});const up=()=>{b.classList.remove('down');releaseLane(lane)};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('pointerleave',up)});
+})();
+</script>
+</body>
+</html>
