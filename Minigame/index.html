@@ -42,8 +42,9 @@ body.page-minigame{margin:0;min-height:100vh;background:radial-gradient(ellipse 
 <div class="mg-game-top"><button class="mg-link" id="backBtn" type="button">← Beatmaps</button><div id="songTitle" class="mg-track-title">Practice chart</div><button class="mg-link" id="pauseBtn" type="button">Pause</button></div>
 <div class="mg-play-layout"><aside class="mg-live-stats" aria-label="Live game statistics"><div class="mg-stat"><span>Score</span><b id="score">0</b></div><div class="mg-stat mg-stat-combo"><span>Combo</span><b id="combo">0</b></div><div class="mg-stat"><span>Accuracy</span><b id="accuracy">100.00%</b></div></aside><div class="mg-stage" id="stage"><canvas id="gameCanvas"></canvas></div>
 <div class="mg-keys" aria-label="Touch controls"><button class="mg-key" data-lane="0">D</button><button class="mg-key" data-lane="1">F</button><button class="mg-key" data-lane="2">J</button><button class="mg-key" data-lane="3">K</button></div>
-<p class="mg-hint">Hit notes as they reach the judgement line. D · F · J · K / tap the lanes</p>
+<p class="mg-hint" style="grid-column:2">Hit notes as they reach the judgement line. D · F · J · K / tap the lanes</p>
 <div class="mg-results" id="results"><h2>Chart complete</h2><div class="mg-result-score" id="finalScore">0</div><p id="finalStats" class="mg-muted"></p><button class="mg-button" id="retryBtn" type="button">Play again</button> <button class="mg-link" id="resultsBackBtn" type="button">Choose another chart</button></div>
+</div>
 </section>
 <footer class="mg-footer">GPPGrader Minigame · Beatmap files stay on this device.</footer>
 </div>
